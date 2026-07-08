@@ -16,7 +16,7 @@
 <body>
     <div id="header-container"></div>
 
-    <main>
+    <main id="main-content">
         <section class="page-hero">
             <div class="container">
                 <p class="section-label">Contact</p>
@@ -33,11 +33,11 @@
                         <form id="contactForm" class="mt-8" target="_blank" action="https://formsubmit.co/bobitdigital@gmail.com" method="POST">
                             <div class="form-group">
                                 <label for="name">Full Name</label>
-                                <input type="text" id="name" name="name" required>
+                                <input type="text" id="name" name="name" autocomplete="name" required>
                             </div>
                             <div class="form-group">
                                 <label for="email">Email Address</label>
-                                <input type="email" id="email" name="email" required>
+                                <input type="email" id="email" name="email" autocomplete="email" required>
                             </div>
                             <div class="form-group">
                                 <label for="subject">Subject</label>
