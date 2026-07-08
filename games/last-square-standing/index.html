@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Last Square Standing — Bobit</title>
+    <meta name="description" content="Survive the arena. Auto-shoot geometric enemies. Level up and last as long as you can.">
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page">
+    <div class="game-shell">
+        <header class="game-topbar">
+            <a href="../../games.html">← Games</a>
+            <span class="game-topbar__title">Last Square Standing</span>
+            <button type="button" class="game-btn game-btn--secondary" id="btn-help-top" style="padding: var(--space-2) var(--space-3); min-height: 32px;">?</button>
+        </header>
+
+        <div class="game-stage">
+            <canvas id="game-canvas" aria-label="Last Square Standing game arena"></canvas>
+
+            <!-- Start -->
+            <div class="game-overlay is-visible" id="overlay-menu">
+                <div class="overlay-panel">
+                    <h1>Last Square Standing</h1>
+                    <p>You are the last square in a arena of hostile geometry. Move, auto-shoot, collect XP, and choose upgrades to survive longer than anyone else.</p>
+                    <p><strong>Best score:</strong> <span id="menu-best">0</span></p>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-start">Start Game</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-how-menu">How to Play</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pause -->
+            <div class="game-overlay" id="overlay-pause">
+                <div class="overlay-panel">
+                    <h2>Paused</h2>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-resume">Resume</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-restart-pause">Restart</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-how-pause">How to Play</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level up -->
+            <div class="game-overlay" id="overlay-levelup">
+                <div class="overlay-panel overlay-panel--wide">
+                    <h2>Level Up!</h2>
+                    <p>Choose an upgrade. Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> — or tap a card.</p>
+                    <div class="upgrade-grid" id="upgrade-grid"></div>
+                </div>
+            </div>
+
+            <!-- Game over -->
+            <div class="game-overlay" id="overlay-gameover">
+                <div class="overlay-panel">
+                    <h2>Game Over</h2>
+                    <div class="overlay-stats">
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Score</div>
+                            <div class="overlay-stat__value" id="go-score">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Best</div>
+                            <div class="overlay-stat__value" id="go-best">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Time</div>
+                            <div class="overlay-stat__value" id="go-time">0:00</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Level</div>
+                            <div class="overlay-stat__value" id="go-level">1</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Kills</div>
+                            <div class="overlay-stat__value" id="go-kills">0</div>
+                        </div>
+                    </div>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-restart-go">Play Again</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="how-to-play" id="how-to-play" aria-label="How to play">
+                <h3>How to Play</h3>
+                <ul>
+                    <li>Move with <strong>WASD</strong> / <strong>arrow keys</strong>, or drag on touch / hold mouse.</li>
+                    <li>Your square <strong>auto-shoots</strong> the nearest enemy.</li>
+                    <li>Defeated enemies drop <strong>XP gems</strong> — walk over them to collect.</li>
+                    <li>Level up to pick one of <strong>three upgrades</strong> (keys 1–3).</li>
+                    <li>Survive as long as possible and chase a high score.</li>
+                    <li>Use <strong>1× / 2× / 4×</strong> speed controls to play faster.</li>
+                    <li><strong>Space</strong> or <strong>Esc</strong> pauses anytime.</li>
+                </ul>
+            </aside>
+        </div>
+
+        <footer class="game-hud is-hidden" id="game-hud">
+            <div class="game-hud__inner">
+                <div class="hud-stat hud-hp">
+                    <span class="hud-stat__label">HP</span>
+                    <div class="hud-bar"><div class="hud-bar__fill" id="hud-hp-fill"></div></div>
+                    <span class="hud-stat__value" id="hud-hp-text">100 / 100</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-stat__label">Level</span>
+                    <span class="hud-stat__value" id="hud-level">1</span>
+                </div>
+                <div class="hud-stat hud-xp">
+                    <span class="hud-stat__label">XP</span>
+                    <div class="hud-bar"><div class="hud-bar__fill hud-bar__fill--xp" id="hud-xp-fill"></div></div>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-stat__label">Score</span>
+                    <span class="hud-stat__value" id="hud-score">0</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-stat__label">Time</span>
+                    <span class="hud-stat__value" id="hud-time">0:00</span>
+                </div>
+                <div class="hud-controls">
+                    <div class="hud-speed-group" role="group" aria-label="Game speed">
+                        <button type="button" class="hud-speed-btn is-active" data-speed="1">1×</button>
+                        <button type="button" class="hud-speed-btn" data-speed="2">2×</button>
+                        <button type="button" class="hud-speed-btn" data-speed="4">4×</button>
+                    </div>
+                    <button type="button" class="hud-icon-btn" id="btn-pause" aria-label="Pause game">⏸</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
