@@ -3,96 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact - Bobit</title>
+    <title>Contact — Bobit</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-    <!-- Header will be loaded here -->
     <div id="header-container"></div>
 
     <main>
-        <div class="container">
-            <section class="contact-hero">
+        <section class="page-hero">
+            <div class="container">
+                <p class="section-label">Contact</p>
                 <h1>Get in Touch</h1>
-                <p>Have a question or want to work together? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
-            </section>
+                <p>Questions, feedback, or collabs — send a message and we'll get back to you.</p>
+            </div>
+        </section>
 
-            <div class="contact-content">
-                <div class="contact-form">
-                    <h2>Send us a Message</h2>
-                    <form id="contactForm" target="_blank" action="https://formsubmit.co/bobitdigital@gmail.com" method="POST">
-                        <div class="form-group">
-                            <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" required>
+        <section>
+            <div class="container">
+                <div class="contact-grid">
+                    <div class="card">
+                        <h2>Send a Message</h2>
+                        <form id="contactForm" class="mt-8" target="_blank" action="https://formsubmit.co/bobitdigital@gmail.com" method="POST">
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="subject">Subject</label>
+                                <input type="text" id="subject" name="subject" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="message">Message</label>
+                                <textarea id="message" name="message" placeholder="Tell us what's on your mind..." required></textarea>
+                            </div>
+                            <input type="hidden" name="_subject" value="New contact form submission from Bobit website">
+                            <input type="hidden" name="_next" value="https://www.bobit.hr/thank_you.html">
+                            <input type="hidden" name="_captcha" value="false">
+                            <input type="hidden" name="_template" value="table">
+                            <button type="submit" class="btn btn--primary">Send Message</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2>Contact Information</h2>
+                        <div class="mt-8">
+                            <div class="info-item">
+                                <h3>Email</h3>
+                                <p>bobitdigital@gmail.com</p>
+                            </div>
+                            <div class="info-item">
+                                <h3>Phone</h3>
+                                <p>+385 (91) 565-8461</p>
+                            </div>
+                            <div class="info-item">
+                                <h3>Address</h3>
+                                <p>Trnsko 42a<br>10020 Zagreb<br>Croatia</p>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="email">Email Address</label>
-                            <input type="email" id="email" name="email" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="subject">Subject</label>
-                            <input type="text" id="subject" name="subject" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="message">Message</label>
-                            <textarea id="message" name="message" placeholder="Tell us about your project or inquiry..." required></textarea>
-                        </div>
-                        <!-- Hidden fields for FormSubmit -->
-                        <input type="hidden" name="_subject" value="New contact form submission from Bobit website">
-                        <input type="hidden" name="_next" value="https://www.bobit.hr/thank_you.html">
-                        <input type="hidden" name="_captcha" value="false">
-                        <input type="hidden" name="_template" value="table">
-                        <button type="submit" class="submit-btn">Send Message</button>
-                    </form>
-                </div>
-
-                <div class="contact-info">
-                    <h2>Contact Information</h2>
-                    
-                    <div class="info-item">
-                        <h3>📧 Email</h3>
-                        <p>bobitdigital@gmail.com</p>
                     </div>
-
-                    <div class="info-item">
-                        <h3>📞 Phone</h3>
-                        <p>+385 (91) 565-8461</p>
-                    </div>
-
-                    <div class="info-item">
-                        <h3>📍 Address</h3>
-                        <p>Trnsko 42a<br>
-                        10020 Zagreb<br>
-                        Croatia</p>
-                    </div>
-
-                    <div class="info-item">
-                        <h3>🕒 Business Hours</h3>
-                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>
-                        Saturday: 10:00 AM - 4:00 PM<br>
-                        Sunday: Closed</p>
-                    </div>
-                    <!--
-                    <div class="social-links">
-                        <a href="#" class="social-link">📘</a>
-                        <a href="#" class="social-link">🐦</a>
-                        <a href="#" class="social-link">💼</a>
-                        <a href="#" class="social-link">📷</a>
-                    </div>
-                    -->
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
-    <!-- Footer will be loaded here -->
     <div id="footer-container"></div>
-
-    <script src="header.js"></script>
-    <script src="footer.js"></script>
-    <script src="main.js"></script>
+    <script src="js/main.js"></script>
 </body>
-</html> 
+</html>

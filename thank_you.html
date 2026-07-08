@@ -3,43 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thank You - Bobit</title>
+    <title>Thank You — Bobit</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-    <!-- Header will be loaded here -->
     <div id="header-container"></div>
 
     <main>
-        <div class="container">
-            <div class="thank-you-card">
-                <div class="thank-you-icon">✅</div>
-                <h1>Thank You!</h1>
-                <p>Your message has been <span class="highlight">successfully sent</span>. We appreciate you taking the time to contact us!</p>
-                
-                <div class="response-info">
-                    <h3>📧 What happens next?</h3>
-                    <p>We've received your message and will respond within 24 hours. Our team will review your inquiry and get back to you as soon as possible.</p>
-                </div>
+        <section class="page-hero">
+            <div class="container container--narrow">
+                <div class="card thank-you-card">
+                    <h1>Thank You!</h1>
+                    <p class="mt-4">Your message has been <span class="highlight">successfully sent</span>. We appreciate you reaching out.</p>
 
-                <p>In the meantime, feel free to explore our website or connect with us on social media.</p>
+                    <div class="response-info">
+                        <h3>What happens next?</h3>
+                        <p>We've received your message and will respond within 24 hours.</p>
+                    </div>
 
-                <div class="action-buttons">
-                    <a href="index.html" class="btn btn-primary">Back to Home</a>
-                    <a href="contact.html" class="btn btn-secondary">Send Another Message</a>
+                    <div class="hero__actions">
+                        <a href="index.html" class="btn btn--primary">Back to Home</a>
+                        <a href="contact.html" class="btn btn--secondary">Send Another Message</a>
+                    </div>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
-    <!-- Footer will be loaded here -->
     <div id="footer-container"></div>
-
-    <script src="header.js"></script>
-    <script src="footer.js"></script>
-    <script src="main.js"></script>
+    <script src="js/main.js"></script>
 </body>
-</html> 
+</html>

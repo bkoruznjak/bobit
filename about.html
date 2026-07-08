@@ -3,126 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About - Bobit</title>
+    <title>About — Bobit</title>
+    <meta name="description" content="About Bobit — a minimalist browser gaming platform.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
 </head>
-<body>
-    <!-- Header will be loaded here -->
+<body data-page="about">
     <div id="header-container"></div>
 
     <main>
-        <div class="container">
-            <!-- About Hero Section -->
-            <section class="hero">
-                <h1>⚡ About Me</h1>
-                <p>Digital builder, product flipper, and full-time problem solver</p>
-            </section>
+        <section class="page-hero">
+            <div class="container">
+                <p class="section-label">About</p>
+                <h1>Small games. Serious craft.</h1>
+                <p>Bobit is a browser arcade built for players who love simple geometry, tight mechanics, and chasing high scores.</p>
+            </div>
+        </section>
 
-            <!-- Introduction Section -->
-            <section class="about-intro">
-                <div class="intro-content">
-                    <div class="intro-text">
-                        <h2>Hey, I'm Borna</h2>
-                        <p>I create fast, lean digital tools that help hustlers launch faster, sell smarter, and stay organized using Notion, Canva, and simple execution systems.</p>
-                        <p>I don't just talk about digital income, I live it. Every product I build is something I'd use (or already do) to make money online.</p>
+        <section>
+            <div class="container container--narrow">
+                <div class="card">
+                    <h2>Hey, I'm Borna</h2>
+                    <p class="mt-4">I build fast, lean digital products — and now I'm channeling that into browser games. Bobit is my platform for releasing one small, polished arcade game every month.</p>
+                    <p class="mt-4">Every game starts with a simple idea: pure geometry, addictive loops, and mechanics you can learn in seconds but master over weeks. No bloat, no installs — just open a tab and play.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="section-header">
+                    <h2>What Bobit is building toward</h2>
+                </div>
+                <div class="card-grid">
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">⬡</div>
+                        <h3 class="feature-card__title">Geometry-First Design</h3>
+                        <p class="feature-card__desc">Clean shapes, readable gameplay, zero visual noise.</p>
                     </div>
-                    <div class="intro-image">
-                        <img src="borna.jpg" alt="Borna" class="profile-photo">
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">🔄</div>
+                        <h3 class="feature-card__title">Monthly Releases</h3>
+                        <p class="feature-card__desc">A steady cadence of new games to learn and compete in.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">🏗️</div>
+                        <h3 class="feature-card__title">Platform, Not Just Games</h3>
+                        <p class="feature-card__desc">Leaderboards, challenges, and progression — layered in over time.</p>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <!-- What I Do Section -->
-            <section class="what-i-do-section">
-                <div class="what-i-do-content">
-                    <h2>💼 What I Do</h2>
-                    <div class="what-i-do-list">
-                        <div class="what-i-do-item">
-                            <h3>Build Notion Systems</h3>
-                            <p>for solopreneurs and freelancers</p>
-                        </div>
-                        <div class="what-i-do-item">
-                            <h3>Create Digital Products</h3>
-                            <p>that sell themselves</p>
-                        </div>
-                        <div class="what-i-do-item">
-                            <h3>Automate Hustles</h3>
-                            <p>using simple tools + clear systems</p>
-                        </div>
-                        <div class="what-i-do-item">
-                            <h3>Help People Execute Faster</h3>
-                            <p>with no fluff</p>
-                        </div>
-
-                        <div class="what-i-do-item">
-                            <h3>Mobile application consulting</h3>
-                            <p>bleeding edge technologies</p>
-                        </div>
-
-                        <div class="what-i-do-item">
-                            <h3>Entrepreneur coaching</h3>
-                            <p>Become a swiss army knife</p>
-                        </div>
+        <section>
+            <div class="container container--narrow text-center">
+                <div class="card">
+                    <h2>Want to follow along?</h2>
+                    <p class="mt-4">Shape Defense is in development now. Check the roadmap or browse the game library for what's coming.</p>
+                    <div class="hero__actions mt-8">
+                        <a href="roadmap.html" class="btn btn--primary">View Roadmap</a>
+                        <a href="contact.html" class="btn btn--secondary">Get in Touch</a>
                     </div>
                 </div>
-            </section>
-
-            <!-- Why I Built This Section -->
-            <section class="why-section">
-                <div class="why-content">
-                    <h2>🧠 Why I Built This</h2>
-                    <p>I've been broke, tired, and forced to figure it out.</p>
-                    <p>Now I help others get focused, build simple assets, and earn on their own terms.</p>
-                    <p>Everything here was built from that mindset, and you can start using it today.</p>
-                </div>
-            </section>
-
-            <!-- Values & Philosophy -->
-            <section class="values-section">
-                <h2>My Values</h2>
-                <div class="values-grid">
-                    <div class="value-card">
-                        <div class="value-icon">🎯</div>
-                        <h3>Quality First</h3>
-                        <p>I believe in delivering exceptional quality in every project, paying attention to details that matter</p>
-                    </div>
-                    <div class="value-card">
-                        <div class="value-icon">🤝</div>
-                        <h3>Collaboration</h3>
-                        <p>Great things happen when we work together. I value open communication and teamwork</p>
-                    </div>
-                    <div class="value-card">
-                        <div class="value-icon">💡</div>
-                        <h3>Innovation</h3>
-                        <p>Constantly learning and exploring new technologies to stay ahead of the curve</p>
-                    </div>
-                    <div class="value-card">
-                        <div class="value-icon">🌱</div>
-                        <h3>Growth Mindset</h3>
-                        <p>Every challenge is an opportunity to learn and improve. I embrace continuous learning</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Call to Action -->
-            <section class="about-cta">
-                <h2>Let's Work Together</h2>
-                <p>Ready to bring your digital vision to life? I'd love to hear about your project and explore how we can collaborate.</p>
-                <div class="cta-buttons">
-                    <a href="contact.html" class="btn btn-primary">Get In Touch</a>
-                    <a href="products.html" class="btn btn-secondary">View My Work</a>
-                </div>
-            </section>
-        </div>
+            </div>
+        </section>
     </main>
 
     <div id="footer-container"></div>
-
-    <script src="header.js"></script>
-    <script src="footer.js"></script>
-    <script src="main.js"></script>
+    <script src="js/main.js"></script>
 </body>
-</html> 
+</html>

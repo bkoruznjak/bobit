@@ -3,76 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bobit - Premium Digital Products</title>
+    <title>Bobit — Tiny Browser Games</title>
+    <meta name="description" content="A growing collection of simple, addictive arcade games you can play anywhere.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
 </head>
-<body>
-    <!-- Header will be loaded here -->
+<body data-page="home">
     <div id="header-container"></div>
 
     <main>
-        <div class="container">
-            <section class="hero">
-                <h1>Premium Digital Products</h1>
-                <p>Transform your business with our cutting-edge digital solutions. From software tools to creative assets, we deliver excellence in every product.</p>
-                <a href="products.html" class="cta-button">Explore All Products</a>
-            </section>
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container">
+                <p class="section-label">Browser Arcade</p>
+                <h1 class="hero__title">Tiny browser games. Big leaderboard energy.</h1>
+                <p class="hero__subtitle">A growing collection of simple, addictive arcade games you can play anywhere — five minutes or five hours.</p>
+                <div class="hero__actions">
+                    <a href="games.html" class="btn btn--primary">Play Games</a>
+                    <a href="roadmap.html" class="btn btn--secondary">View Roadmap</a>
+                </div>
+            </div>
+        </section>
 
-            <section id="products" class="products-section">
-                <h2>Most popular products 🔥</h2>
-                <div class="products-grid">
-                    <div class="product-card">
-                        <div class="product-icon">🚀</div>
-                        <h3>Hustle Hub OS</h3>
-                        <p>The only Notion system you need to stay focused, sell smarter, and make money online faster. Built for solopreneurs and digital hustlers.</p>
-                        <div class="product-price">From $17</div>
-                        <a href="hustle-hub-os.html" class="product-cta">Learn More</a>
-                    </div>
-                    <div class="product-card">
-                        <div class="product-icon">📧</div>
-                        <h3>Email Automation Kit</h3>
-                        <p>Complete email marketing system with templates, sequences, and automation workflows that convert subscribers into customers.</p>
-                        <div class="product-price">From $27</div>
-                        <a href="#" class="product-cta">Coming Soon</a>
-                    </div>
-                    <div class="product-card">
-                        <div class="product-icon">💰</div>
-                        <h3>Revenue Tracker Pro</h3>
-                        <p>Advanced analytics dashboard to track your income streams, expenses, and profit margins across all your digital products.</p>
-                        <div class="product-price">From $37</div>
-                        <a href="#" class="product-cta">Coming Soon</a>
-                    </div>
+        <!-- Featured Game -->
+        <section>
+            <div class="container container--narrow">
+                <div class="section-header">
+                    <span class="section-label">Featured</span>
+                    <h2>Coming Next</h2>
                 </div>
-            </section>
+                <article class="game-card">
+                    <div class="game-card__visual">
+                        <span class="game-card__icon" aria-hidden="true">⬡</span>
+                    </div>
+                    <div class="game-card__body">
+                        <div class="game-card__header">
+                            <h3 class="game-card__title">Shape Defense</h3>
+                            <span class="badge badge--soon">Coming Soon</span>
+                        </div>
+                        <p class="game-card__desc">A minimalist tower defense game built from pure geometry. Easy to start, hard to master.</p>
+                        <div class="game-card__actions">
+                            <span class="btn btn--disabled">Play</span>
+                            <a href="roadmap.html" class="btn btn--ghost">Learn More</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
 
-            <section class="features">
-                <div class="feature-card">
-                    <div class="feature-icon">🚀</div>
-                    <h3>High Performance</h3>
-                    <p>Our digital products are optimized for speed and efficiency, ensuring your business operates at peak performance.</p>
+        <!-- Platform Features -->
+        <section>
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-label">Platform</span>
+                    <h2>Built for replayability</h2>
+                    <p>Simple games today. Competitive depth tomorrow.</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎨</div>
-                    <h3>Creative Excellence</h3>
-                    <p>Beautiful, professional designs that capture your brand's essence and engage your audience effectively.</p>
+                <div class="card-grid">
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">🎮</div>
+                        <h3 class="feature-card__title">Monthly Games</h3>
+                        <p class="feature-card__desc">One new browser game released every month. Always something fresh to master.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">📅</div>
+                        <h3 class="feature-card__title">Daily Challenges</h3>
+                        <p class="feature-card__desc">Same rules, new puzzle every day. Compete on a level playing field.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">🏆</div>
+                        <h3 class="feature-card__title">Leaderboards</h3>
+                        <p class="feature-card__desc">Climb the ranks, chase high scores, and prove you're the best.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">📈</div>
+                        <h3 class="feature-card__title">Player Progression</h3>
+                        <p class="feature-card__desc">Track your stats, streaks, and milestones across every game.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-card__icon" aria-hidden="true">✨</div>
+                        <h3 class="feature-card__title">Premium Later</h3>
+                        <p class="feature-card__desc">Optional upgrades coming — core games stay free to play.</p>
+                    </div>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔧</div>
-                    <h3>Easy Integration</h3>
-                    <p>Seamlessly integrate our products into your existing workflow with comprehensive documentation and support.</p>
+            </div>
+        </section>
+
+        <!-- Subscription Placeholder -->
+        <section>
+            <div class="container">
+                <div class="pricing-card">
+                    <p class="pricing-card__label">Coming Later</p>
+                    <h2 class="pricing-card__title">Premium Features</h2>
+                    <p class="pricing-card__desc">Bobit will always have free games. Premium is planned for players who want more depth — no payment system yet.</p>
+                    <ul class="pricing-card__benefits">
+                        <li>Advanced stats and performance analytics</li>
+                        <li>Replay saving and sharing</li>
+                        <li>Tournament brackets and seasonal events</li>
+                        <li>Custom challenge modes</li>
+                        <li>Early access to new games</li>
+                    </ul>
+                    <span class="btn btn--disabled">Notify Me — Coming Soon</span>
                 </div>
-            </section>
-        </div>
+            </div>
+        </section>
+
+        <!-- Roadmap Preview -->
+        <section>
+            <div class="container container--narrow">
+                <div class="section-header">
+                    <span class="section-label">Roadmap</span>
+                    <h2>What's launching</h2>
+                    <p>Four games in four months. Geometry-first, addiction guaranteed.</p>
+                </div>
+                <div class="roadmap">
+                    <div class="roadmap__item roadmap__item--current">
+                        <span class="roadmap__month">Month 1</span>
+                        <span class="roadmap__game">Shape Defense</span>
+                        <span class="badge badge--soon">In Dev</span>
+                    </div>
+                    <div class="roadmap__item">
+                        <span class="roadmap__month">Month 2</span>
+                        <span class="roadmap__game">Survival Arena</span>
+                        <span class="badge badge--planned">Planned</span>
+                    </div>
+                    <div class="roadmap__item">
+                        <span class="roadmap__month">Month 3</span>
+                        <span class="roadmap__game">Reactor</span>
+                        <span class="badge badge--planned">Planned</span>
+                    </div>
+                    <div class="roadmap__item">
+                        <span class="roadmap__month">Month 4</span>
+                        <span class="roadmap__game">Daily Maze</span>
+                        <span class="badge badge--planned">Planned</span>
+                    </div>
+                </div>
+                <p class="text-center mt-8">
+                    <a href="roadmap.html" class="btn btn--secondary">Full Roadmap</a>
+                </p>
+            </div>
+        </section>
     </main>
 
-    <!-- Footer will be loaded here -->
     <div id="footer-container"></div>
-
-    <script src="header.js"></script>
-    <script src="footer.js"></script>
-    <script src="main.js"></script>
+    <script src="js/main.js"></script>
 </body>
-</html> 
+</html>
