@@ -232,6 +232,16 @@ body.game-page {
   outline: none;
 }
 
+.upgrade-card__archetype {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-2);
+}
+
 .upgrade-card__key {
   display: inline-block;
   font-family: var(--font-mono);
@@ -340,6 +350,50 @@ body.game-page {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 2px;
+}
+
+.hud-mode-group {
+  display: flex;
+  gap: 2px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+}
+
+.hud-attack-mode-btn {
+  min-width: 48px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.hud-attack-mode-btn.is-active {
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.hud-attack-btn.is-held {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+
+.hud-attack-btn.hud-hidden-manual {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hud-weapons .hud-stat__value {
+  font-size: var(--font-size-xs);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-speed-btn {
