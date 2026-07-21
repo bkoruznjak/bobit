@@ -213,10 +213,10 @@ export function deactivateAsteroid(manager, asteroid) {
 }
 
 /**
- * Destroy an asteroid: shatter if tier 0, otherwise split into smaller children.
+ * Destroy an asteroid: shatter if tier 0 (or forceShatter), otherwise split.
  * Children spawn perpendicular to the impact so they clear each other.
  */
-export function breakAsteroid(manager, asteroid, nx, ny) {
+export function breakAsteroid(manager, asteroid, nx, ny, forceShatter) {
   if (!asteroid.active) {
     return null;
   }
@@ -242,7 +242,7 @@ export function breakAsteroid(manager, asteroid, nx, ny) {
 
   deactivateAsteroid(manager, asteroid);
 
-  if (tier <= 0) {
+  if (forceShatter || tier <= 0) {
     return {
       shatter: true,
       children: 0,

@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { length } from './math.js';
+import { getSatelliteFacing } from './satellites.js';
 
 export function createRenderer(canvas) {
   var ctx = canvas.getContext('2d');
@@ -81,6 +82,8 @@ export function render(renderer, world) {
   }
 
   drawAsteroids(ctx, asteroids, debug);
+  drawSatellites(ctx, world.satellites, player);
+  drawComets(ctx, world.comets);
   drawParticles(ctx, particles);
   drawPlayer(ctx, player, world.state);
 
@@ -183,6 +186,84 @@ function drawParticles(ctx, particles) {
     ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
   }
   ctx.globalAlpha = 1;
+}
+
+function drawSatellites(ctx, satellites, player) {
+  if (!satellites || !satellites.list) return;
+  var list = satellites.list;
+  var wingW = CONFIG.SATELLITE_WING_W;
+  var wingH = CONFIG.SATELLITE_WING_H;
+  var bodyR = CONFIG.SATELLITE_BODY_RADIUS;
+
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    if (!s.alive) continue;
+
+    /* Faint orbital path (circle or ellipse) */
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(s.orbitTilt || 0);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, s.orbitRx, s.orbitRy, 0, 0, Math.PI * 2);
+    ctx.strokeStyle =
+      'rgba(77, 163, 255, ' + CONFIG.SATELLITE_ORBIT_RING_ALPHA + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+
+    var facing = getSatelliteFacing(s);
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(facing);
+
+    /* Wings */
+    ctx.fillStyle = CONFIG.COLOR_SATELLITE_WING;
+    ctx.fillRect(-wingW - bodyR * 0.2, -wingH * 0.5, wingW, wingH);
+    ctx.fillRect(bodyR * 0.2, -wingH * 0.5, wingW, wingH);
+
+    /* Body */
+    ctx.beginPath();
+    ctx.arc(0, 0, bodyR, 0, Math.PI * 2);
+    ctx.fillStyle = CONFIG.COLOR_SATELLITE;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(238, 242, 248, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+function drawComets(ctx, comets) {
+  if (!comets || !comets.pool) return;
+  var pool = comets.pool;
+  for (var i = 0; i < pool.length; i++) {
+    var c = pool[i];
+    if (!c.active) continue;
+
+    var ang = Math.atan2(c.vy, c.vx);
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.rotate(ang);
+
+    /* Hot elongated core */
+    var grd = ctx.createLinearGradient(-c.radius * 2.2, 0, c.radius * 1.4, 0);
+    grd.addColorStop(0, 'rgba(255, 90, 30, 0)');
+    grd.addColorStop(0.35, 'rgba(255, 154, 31, 0.55)');
+    grd.addColorStop(0.7, '#ffd24a');
+    grd.addColorStop(1, '#fff3a0');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, c.radius * 1.8, c.radius * 0.75, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(c.radius * 0.15, 0, c.radius * 0.65, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff8e0';
+    ctx.fill();
+
+    ctx.restore();
+  }
 }
 
 function drawPlayer(ctx, player, state) {

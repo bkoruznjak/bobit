@@ -46,31 +46,15 @@ export function resolveCollisions(player, asteroids) {
       var nx = (a.x - px) / dist;
       var ny = (a.y - py) / dist;
 
-      /* Smallest dust shatters on any player contact; larger bounce away */
-      if (a.tier <= 0) {
-        pending.push({ asteroid: a, nx: nx, ny: ny });
-        result.impacts.push({
-          x: a.x,
-          y: a.y,
-          radius: a.radius,
-          strong: true,
-          kind: 'shatter',
-        });
-      } else {
-        var overlap = minR - dist;
-        a.x += nx * (overlap + 1);
-        a.y += ny * (overlap + 1);
-        var push = 140 + a.radius * 5;
-        a.vx += nx * push;
-        a.vy += ny * push;
-        result.impacts.push({
-          x: a.x,
-          y: a.y,
-          radius: a.radius,
-          strong: true,
-          kind: 'player',
-        });
-      }
+      /* Any asteroid that hits the planet is destroyed instantly */
+      pending.push({ asteroid: a, nx: nx, ny: ny, forceShatter: true });
+      result.impacts.push({
+        x: a.x,
+        y: a.y,
+        radius: a.radius,
+        strong: true,
+        kind: 'shatter',
+      });
       continue;
     }
 
@@ -161,7 +145,13 @@ function collectAsteroidBreaks(active, pending, result) {
 function applyPendingBreaks(asteroids, pending, result) {
   for (var i = 0; i < pending.length; i++) {
     var item = pending[i];
-    var info = breakAsteroid(asteroids, item.asteroid, item.nx, item.ny);
+    var info = breakAsteroid(
+      asteroids,
+      item.asteroid,
+      item.nx,
+      item.ny,
+      item.forceShatter
+    );
     if (!info) continue;
     result.breaks.push(info);
   }

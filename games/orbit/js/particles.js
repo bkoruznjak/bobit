@@ -65,6 +65,41 @@ export function emitBurst(system, x, y, count, color) {
 }
 
 /**
+ * Phoenix Breath–inspired flame trail particle.
+ * Emitted behind a comet along -velocity with warm color ramp.
+ */
+export function emitCometFlame(system, x, y, backX, backY, cometRadius) {
+  var colors = CONFIG.FLAME_COLORS;
+  var t = Math.random();
+  var color = colors[Math.min(colors.length - 1, (t * (colors.length - 1) + rand(0, 0.5)) | 0)];
+  var spread = rand(-0.55, 0.55);
+  var cos = backX;
+  var sin = backY;
+  /* Perpendicular jitter */
+  var px = -sin;
+  var py = cos;
+  var dirX = cos + px * spread;
+  var dirY = sin + py * spread;
+  var dLen = Math.sqrt(dirX * dirX + dirY * dirY) || 1;
+  dirX /= dLen;
+  dirY /= dLen;
+
+  var speed = rand(40, 140) * (1 - t * 0.35);
+  var size = rand(3.2, 5.8) * (1 - t * 0.55) + 1.0;
+
+  spawnOne(system, x, y, {
+    angle: Math.atan2(dirY, dirX),
+    speed: speed,
+    life: rand(0.22, 0.48),
+    size: size,
+    color: color,
+    drag: 0.9,
+    ox: backX * cometRadius * 0.4 + rand(-2, 2),
+    oy: backY * cometRadius * 0.4 + rand(-2, 2),
+  });
+}
+
+/**
  * Break / shatter FX: chunky shards + fine dust + a radial spark ring.
  */
 export function emitBreak(system, x, y, radius, color, shatter) {

@@ -1,12 +1,20 @@
 import { CONFIG } from './config.js';
 import {
+  breakAsteroid,
   createAsteroidManager,
   integrateAsteroids,
+  refreshActiveList,
   resetAsteroids,
   updateAsteroidSpawning,
 } from './asteroids.js';
 import { addShake, createCamera, resetCamera, updateCamera } from './camera.js';
 import { resolveCollisions } from './collision.js';
+import {
+  createCometManager,
+  resetComets,
+  resolveCometCollisions,
+  updateComets,
+} from './comets.js';
 import { applyGravity } from './gravity.js';
 import {
   createHud,
@@ -31,6 +39,12 @@ import {
   updatePlayer,
 } from './player.js';
 import { createRenderer, render, setRendererDpr } from './renderer.js';
+import {
+  createSatelliteManager,
+  resetSatellites,
+  resolveSatelliteCollisions,
+  updateSatellites,
+} from './satellites.js';
 
 var STATES = {
   LOADING: 'loading',
@@ -45,6 +59,8 @@ export function createGame(canvas) {
   var input = createInput(canvas);
   var player = createPlayer();
   var asteroids = createAsteroidManager();
+  var satellites = createSatelliteManager();
+  var comets = createCometManager();
   var particles = createParticleSystem();
   var camera = createCamera();
   var hud = createHud({
@@ -92,6 +108,8 @@ export function createGame(canvas) {
     },
     player: player,
     asteroids: asteroids,
+    satellites: satellites,
+    comets: comets,
     particles: particles,
     camera: camera,
     showGravityHint: false,
@@ -136,6 +154,8 @@ export function createGame(canvas) {
 
   function startRun() {
     resetAsteroids(asteroids);
+    resetSatellites(satellites);
+    resetComets(comets);
     resetParticles(particles);
     resetCamera(camera);
     score = 0;
@@ -194,6 +214,8 @@ export function createGame(canvas) {
     updateAsteroidSpawning(asteroids, dt, width, height, player, time);
     applyGravity(asteroids, player, dt);
     integrateAsteroids(asteroids, dt, width, height);
+    updateSatellites(satellites, dt, player);
+    updateComets(comets, dt, width, height, player, particles);
 
     var col = resolveCollisions(player, asteroids);
     if (col.nearMisses > 0) {
@@ -222,6 +244,62 @@ export function createGame(canvas) {
             CONFIG.COLOR_DANGER
           );
         }
+        if (!player.alive) {
+          endGame();
+        }
+      }
+    }
+
+    var satCol = resolveSatelliteCollisions(satellites, asteroids);
+    for (var si = 0; si < satCol.explosions.length; si++) {
+      var ex = satCol.explosions[si];
+      emitBurst(
+        particles,
+        ex.x,
+        ex.y,
+        CONFIG.PARTICLE_BURST_SATELLITE,
+        CONFIG.COLOR_SATELLITE
+      );
+      emitBurst(particles, ex.x, ex.y, 8, CONFIG.COLOR_WARNING);
+    }
+    for (var ai = 0; ai < satCol.asteroidHits.length; ai++) {
+      var hitAst = satCol.asteroidHits[ai];
+      if (!hitAst.active) continue;
+      var info = breakAsteroid(asteroids, hitAst, 0, 0, true);
+      if (info) {
+        emitBreak(particles, info.x, info.y, info.radius, info.color, true);
+        score += info.score;
+      }
+    }
+    if (satCol.asteroidHits.length) {
+      refreshActiveList(asteroids);
+    }
+
+    var cometCol = resolveCometCollisions(comets, player, asteroids, satellites);
+    for (var cb = 0; cb < cometCol.breaks.length; cb++) {
+      var cbr = cometCol.breaks[cb];
+      score += cbr.score;
+      emitBreak(particles, cbr.x, cbr.y, cbr.radius, cbr.color, cbr.shatter);
+    }
+    for (var cse = 0; cse < cometCol.satelliteExplosions.length; cse++) {
+      var sex = cometCol.satelliteExplosions[cse];
+      emitBurst(
+        particles,
+        sex.x,
+        sex.y,
+        CONFIG.PARTICLE_BURST_SATELLITE,
+        CONFIG.COLOR_SATELLITE
+      );
+    }
+    for (var ce = 0; ce < cometCol.cometExplosions.length; ce++) {
+      var cex = cometCol.cometExplosions[ce];
+      emitBurst(particles, cex.x, cex.y, 20, CONFIG.FLAME_COLORS[2]);
+      emitBurst(particles, cex.x, cex.y, 12, CONFIG.FLAME_COLORS[0]);
+    }
+    if (cometCol.playerHit) {
+      var cometDmg = damagePlayer(player, cometCol.damage);
+      if (cometDmg) {
+        addShake(camera, CONFIG.SHAKE_STRENGTH * 1.2);
         if (!player.alive) {
           endGame();
         }
