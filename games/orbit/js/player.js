@@ -12,6 +12,7 @@ export function createPlayer() {
     maxHp: CONFIG.PLAYER_MAX_HP,
     invuln: 0,
     alive: true,
+    rotation: 0,
   };
 }
 
@@ -25,6 +26,7 @@ export function resetPlayer(player, cx, cy) {
   player.maxHp = CONFIG.PLAYER_MAX_HP;
   player.invuln = 0;
   player.alive = true;
+  player.rotation = 0;
 }
 
 export function updatePlayer(player, input, dt, width, height) {
@@ -63,6 +65,10 @@ export function updatePlayer(player, input, dt, width, height) {
 
   player.x += player.vx * dt;
   player.y += player.vy * dt;
+
+  /* Idle spin + a little extra when moving */
+  var spin = CONFIG.PLAYER_SPIN_SPEED + length(player.vx, player.vy) * 0.002;
+  player.rotation += spin * dt;
 
   var pad = player.radius;
   player.x = clamp(player.x, pad, width - pad);

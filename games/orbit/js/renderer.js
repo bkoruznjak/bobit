@@ -189,28 +189,129 @@ function drawPlayer(ctx, player, state) {
   if (state === 'ready' || state === 'loading') return;
   if (!player.alive && state === 'gameOver') return;
 
+  var x = player.x;
+  var y = player.y;
+  var r = player.radius;
+  var rot = player.rotation || 0;
+
   ctx.save();
   if (player.invuln > 0 && ((player.invuln * 20) | 0) % 2 === 0) {
     ctx.globalAlpha = 0.45;
   }
 
+  /* Atmosphere halo */
   ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-  ctx.fillStyle = CONFIG.COLOR_PRIMARY;
-  ctx.fill();
+  ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+  ctx.strokeStyle = CONFIG.COLOR_ATMOSPHERE;
+  ctx.lineWidth = 3;
+  ctx.stroke();
 
+  ctx.save();
+  /* Clip to globe disk */
   ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius * 0.45, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(11, 15, 20, 0.55)';
-  ctx.fill();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.clip();
 
+  /* Ocean base */
+  var ocean = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  ocean.addColorStop(0, '#2a6db0');
+  ocean.addColorStop(0.55, CONFIG.COLOR_OCEAN);
+  ocean.addColorStop(1, CONFIG.COLOR_OCEAN_DEEP);
+  ctx.fillStyle = ocean;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+  /* Rotating continents (orthographic longitude projection) */
+  drawContinents(ctx, x, y, r, rot);
+
+  /* Soft clouds */
+  drawClouds(ctx, x, y, r, rot);
+
+  /* Limb shading for a round look */
+  var shade = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
+  shade.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+  shade.addColorStop(0.45, 'rgba(255, 255, 255, 0)');
+  shade.addColorStop(0.75, 'rgba(11, 15, 20, 0)');
+  shade.addColorStop(1, CONFIG.COLOR_GLOBE_SHADE);
+  ctx.fillStyle = shade;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  ctx.restore();
+
+  /* Crisp rim */
   ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius + 3, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(61, 255, 168, 0.35)';
-  ctx.lineWidth = 2;
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(238, 242, 248, 0.28)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
   ctx.restore();
+}
+
+/* Stylized land masses: lon/lat in radians, size in globe radii */
+var CONTINENTS = [
+  { lon: -0.4, lat: 0.25, rw: 0.42, rh: 0.28 },
+  { lon: 0.35, lat: -0.15, rw: 0.28, rh: 0.22 },
+  { lon: 1.6, lat: 0.1, rw: 0.5, rh: 0.26 },
+  { lon: 2.4, lat: -0.35, rw: 0.22, rh: 0.18 },
+  { lon: -1.8, lat: -0.2, rw: 0.32, rh: 0.2 },
+  { lon: 3.0, lat: 0.45, rw: 0.18, rh: 0.14 },
+];
+
+var CLOUDS = [
+  { lon: 0.2, lat: 0.4, rw: 0.35, rh: 0.1 },
+  { lon: 1.1, lat: -0.3, rw: 0.28, rh: 0.08 },
+  { lon: -1.2, lat: 0.05, rw: 0.4, rh: 0.09 },
+  { lon: 2.2, lat: 0.2, rw: 0.25, rh: 0.07 },
+];
+
+function projectGlobe(lon, lat, rot, r) {
+  var L = lon + rot;
+  var cosLat = Math.cos(lat);
+  var x = Math.sin(L) * cosLat;
+  var z = Math.cos(L) * cosLat;
+  var y = Math.sin(lat);
+  return { x: x * r, y: y * r, z: z, visible: z > -0.15 };
+}
+
+function drawContinents(ctx, cx, cy, r, rot) {
+  for (var i = 0; i < CONTINENTS.length; i++) {
+    var c = CONTINENTS[i];
+    var p = projectGlobe(c.lon, c.lat, rot, r);
+    if (!p.visible) continue;
+    var scale = 0.55 + 0.45 * Math.max(0, p.z);
+    ctx.beginPath();
+    ctx.ellipse(
+      cx + p.x,
+      cy + p.y,
+      c.rw * r * scale,
+      c.rh * r * scale,
+      c.lon * 0.3,
+      0,
+      Math.PI * 2
+    );
+    ctx.fillStyle = p.z > 0.35 ? CONFIG.COLOR_LAND : CONFIG.COLOR_LAND_DIM;
+    ctx.fill();
+  }
+}
+
+function drawClouds(ctx, cx, cy, r, rot) {
+  ctx.fillStyle = CONFIG.COLOR_CLOUD;
+  for (var i = 0; i < CLOUDS.length; i++) {
+    var c = CLOUDS[i];
+    var p = projectGlobe(c.lon, c.lat, rot * 1.15, r);
+    if (!p.visible) continue;
+    var scale = 0.6 + 0.4 * Math.max(0, p.z);
+    ctx.beginPath();
+    ctx.ellipse(
+      cx + p.x,
+      cy + p.y,
+      c.rw * r * scale,
+      c.rh * r * scale,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
 }
 
 function drawDebug(ctx, world) {

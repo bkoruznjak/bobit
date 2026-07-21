@@ -22,7 +22,7 @@
             <div class="game-overlay is-visible" id="overlay-menu">
                 <div class="overlay-panel">
                     <h1>Last Square Standing</h1>
-                    <p>You are a lone square in a arena of hostile geometry. Collect XP, choose weapons, and survive as long as you can.</p>
+                    <p>You are a lone square in a arena of hostile geometry. Collect XP, spend skill points, and survive as long as you can.</p>
                     <p><strong>Best score:</strong> <span id="menu-best">0</span></p>
                     <div class="overlay-actions">
                         <button type="button" class="game-btn" id="btn-start">Start Game</button>
@@ -31,22 +31,64 @@
                 </div>
             </div>
 
+            <div class="game-overlay" id="overlay-weapon-select">
+                <div class="overlay-panel overlay-panel--wide">
+                    <h2>Choose Your Weapon</h2>
+                    <p>This defines how you play. Pause later to spend skill points on upgrades.</p>
+                    <div class="upgrade-grid" id="weapon-select-grid"></div>
+                </div>
+            </div>
+
             <div class="game-overlay" id="overlay-pause">
-                <div class="overlay-panel">
-                    <h2>Paused</h2>
+                <div class="overlay-panel overlay-panel--wide overlay-panel--pause">
+                    <div class="upgrade-header">
+                        <h2>Paused</h2>
+                        <div class="upgrade-header__tools">
+                            <button type="button" class="game-btn game-btn--auto" id="btn-auto-skill" aria-pressed="false" title="Automatically spend skill points on the lowest skill">
+                                <span class="auto-skill-edge" aria-hidden="true"></span>
+                                <span class="auto-skill-cover" aria-hidden="true"></span>
+                                <span class="auto-skill-label">Auto Skill</span>
+                            </button>
+                            <div class="upgrade-sp">
+                                <span class="skill-point-icon" aria-hidden="true">◆</span>
+                                <span id="upgrade-skill-points">0</span>
+                                <span class="upgrade-sp__label">skill points</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="progression-scroll">
+                        <div class="progression" id="progression-panel"></div>
+                    </div>
                     <div class="overlay-actions">
                         <button type="button" class="game-btn" id="btn-resume">Resume</button>
                         <button type="button" class="game-btn game-btn--secondary" id="btn-restart-pause">Restart</button>
                         <button type="button" class="game-btn game-btn--secondary" id="btn-how-pause">How to Play</button>
+                        <button type="button" class="game-btn game-btn--concede" id="btn-concede">Concede</button>
                     </div>
                 </div>
             </div>
 
-            <div class="game-overlay" id="overlay-levelup">
-                <div class="overlay-panel overlay-panel--wide">
-                    <h2>Level Up!</h2>
-                    <p id="levelup-hint">Choose a weapon or upgrade. Press <kbd>1</kbd>–<kbd>4</kbd> or tap a card.</p>
-                    <div class="upgrade-grid" id="upgrade-grid"></div>
+            <div class="game-overlay" id="overlay-howto">
+                <div class="overlay-panel overlay-panel--wide overlay-panel--pause">
+                    <div class="upgrade-header">
+                        <h2>How to Play</h2>
+                    </div>
+                    <div class="progression-scroll howto-scroll">
+                        <ul class="howto-list">
+                            <li>Move with <strong>WASD</strong> / <strong>arrow keys</strong>, or drag on touch.</li>
+                            <li>Pick a <strong>weapon</strong> at the start — you auto-attack the nearest enemy.</li>
+                            <li>Level up for <strong>+1 skill point</strong> and <strong>+10 HP</strong>. The run does not pause.</li>
+                            <li><strong>Pause</strong> to spend skill points on your weapon, or restart / concede. Enable <strong>Auto Skill</strong> to invest points into the lowest skill automatically.</li>
+                            <li>Collect <strong>XP gems</strong> from defeated enemies.</li>
+                            <li><strong>Space</strong> / <strong>Esc</strong> pauses. <strong>1× / 2× / 4×</strong> speeds up simulation.</li>
+                        </ul>
+                    </div>
+                    <div class="overlay-actions" id="howto-actions">
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-how-back">Back</button>
+                        <button type="button" class="game-btn howto-inrun" id="btn-how-resume">Resume</button>
+                        <button type="button" class="game-btn game-btn--secondary howto-inrun" id="btn-how-restart">Restart</button>
+                        <button type="button" class="game-btn game-btn--concede howto-inrun" id="btn-how-concede">Concede</button>
+                    </div>
                 </div>
             </div>
 
@@ -68,7 +110,7 @@
                         </div>
                         <div class="overlay-stat">
                             <div class="overlay-stat__label">Level</div>
-                            <div class="overlay-stat__value" id="go-level">1</div>
+                            <div class="overlay-stat__value" id="go-level">0</div>
                         </div>
                         <div class="overlay-stat">
                             <div class="overlay-stat__label">Kills</div>
@@ -81,16 +123,6 @@
                 </div>
             </div>
 
-            <aside class="how-to-play" id="how-to-play" aria-label="How to play">
-                <h3>How to Play</h3>
-                <ul>
-                    <li>Move with <strong>WASD</strong> / <strong>arrow keys</strong>, or drag on touch.</li>
-                    <li>You <strong>auto-attack</strong> the nearest enemy. Start with a weak Basic Pulse until you pick a weapon.</li>
-                    <li>First level-up: choose your <strong>weapon archetype</strong>. Later level-ups upgrade that weapon only.</li>
-                    <li>Collect <strong>XP gems</strong> from defeated enemies.</li>
-                    <li><strong>Space</strong> / <strong>Esc</strong> pauses. <strong>1× / 2× / 4×</strong> speeds up simulation.</li>
-                </ul>
-            </aside>
         </div>
 
         <footer class="game-hud is-hidden" id="game-hud">
@@ -102,15 +134,22 @@
                 </div>
                 <div class="hud-stat">
                     <span class="hud-stat__label">Level</span>
-                    <span class="hud-stat__value" id="hud-level">1</span>
+                    <span class="hud-stat__value" id="hud-level">0</span>
                 </div>
                 <div class="hud-stat hud-xp">
                     <span class="hud-stat__label">XP</span>
                     <div class="hud-bar"><div class="hud-bar__fill hud-bar__fill--xp" id="hud-xp-fill"></div></div>
                 </div>
+                <div class="hud-stat hud-skill">
+                    <span class="hud-stat__label">Skill</span>
+                    <span class="hud-stat__value hud-skill__value">
+                        <span class="skill-point-icon" aria-hidden="true">◆</span>
+                        <span id="hud-skill-points">0</span>
+                    </span>
+                </div>
                 <div class="hud-stat hud-weapons">
                     <span class="hud-stat__label">Weapon</span>
-                    <span class="hud-stat__value" id="hud-weapons">Basic Pulse</span>
+                    <span class="hud-stat__value" id="hud-weapons">—</span>
                 </div>
                 <div class="hud-stat">
                     <span class="hud-stat__label">CD</span>

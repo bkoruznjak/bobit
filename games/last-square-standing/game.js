@@ -4,15 +4,21 @@
   var STORAGE_KEY = 'bobit-ss-best';
   var MAX_DT = 0.05;
   var MAX_ENEMIES = 80;
-  var MAX_PROJECTILES = 100;
+  var MAX_PROJECTILES = 260;
   var MAX_PICKUPS = 40;
   var MAX_PARTICLES = 150;
-  var UPGRADES_PER_LEVEL = 3;
-  var DEBUG = true;
+  var DEBUG = false;
   var DEBUG_XP_MULT = 0.1;
+  var LEVEL_UP_HEAL = 10;
+  var SKILL_MAX_RANK = 10;
+  var TIER_UNLOCK_LEVEL = {
+    1: 0,
+    2: 10,
+    3: 25
+  };
 
   function getXpToNext(level) {
-    var need = level <= 1 ? 25 : Math.floor(25 + level * 12);
+    var need = Math.floor(25 + Math.max(0, level) * 12);
     if (DEBUG) need = Math.max(1, Math.floor(need * DEBUG_XP_MULT));
     return need;
   }
@@ -70,6 +76,13 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
   }
 
+  function angleDelta(from, to) {
+    var d = to - from;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
   function pointToSegmentDistSq(px, py, x1, y1, x2, y2) {
     var dx = x2 - x1, dy = y2 - y1;
     var lenSq = dx * dx + dy * dy;
@@ -79,6 +92,8 @@
     return distSq(px, py, nx, ny);
   }
 
+  var FLAME_COLORS = ['#fff3a0', '#ffd24a', '#ff9a1f', '#ff5a1f', '#ff3b1f'];
+
   /* ---------- Weapon definitions ---------- */
 
   var WEAPON_CATALOG = {
@@ -86,20 +101,23 @@
       id: 'needlestorm',
       name: 'Needlestorm',
       archetype: 'Run & Gun',
+      icon: '⋮',
       tagline: 'Become a wall of bullets. Fast, chaotic, relentless.',
       description: 'Very fast fire rate, low damage per hit, slight spread. Great while moving.'
     },
-    arcField: {
-      id: 'arcField',
-      name: 'Arc Field',
-      archetype: 'Stand Ground',
-      tagline: 'Zap anything that gets too close. Stand your ground.',
-      description: 'Electric aura damages enemies inside your radius. No projectiles needed.'
+    flamethrower: {
+      id: 'flamethrower',
+      name: 'Phoenix Breath',
+      archetype: 'Inferno',
+      icon: '☄',
+      tagline: 'A living cone of fire that hunts the nearest foe.',
+      description: 'Continuous flame stream that turns toward nearby enemies. Hotter up close.'
     },
     hyperLance: {
       id: 'hyperLance',
       name: 'Hyper Lance',
       archetype: 'Laser',
+      icon: '━',
       tagline: 'Line them up. One laser pierces the swarm.',
       description: 'Slow-charging railgun beam pierces multiple enemies in a straight line.'
     },
@@ -107,6 +125,7 @@
       id: 'novaLauncher',
       name: 'Nova Launcher',
       archetype: 'Crowd Control',
+      icon: '✦',
       tagline: 'Explosive crowd control. Clumps disappear.',
       description: 'Slow rockets explode on impact, damaging everything nearby.'
     }
@@ -114,7 +133,7 @@
 
   function createWeapon(id) {
     if (id === 'needlestorm') return new NeedlestormWeapon();
-    if (id === 'arcField') return new ArcFieldWeapon();
+    if (id === 'flamethrower') return new FlamethrowerWeapon();
     if (id === 'hyperLance') return new HyperLanceWeapon();
     if (id === 'novaLauncher') return new NovaLauncherWeapon();
     return null;
@@ -123,14 +142,23 @@
   function NeedlestormWeapon() {
     this.id = 'needlestorm';
     this.name = 'Needlestorm';
-    this.level = 1;
-    this.fireRate = 7;
-    this.damage = 5;
-    this.spread = 0.18;
-    this.projSpeed = 520;
-    this.projectileCount = 1;
+    this.baseDamage = 5;
+    this.baseFireRate = 7;
+    this.baseSpread = 0.18;
+    this.baseProjSpeed = 520;
+    this.baseProjectileCount = 1;
+    this.ranks = { damage: 0, reload: 0, projectiles: 0, spread: 0 };
     this.cooldownRemaining = 0;
+    this.applyRanks();
   }
+
+  NeedlestormWeapon.prototype.applyRanks = function () {
+    this.damage = this.baseDamage * (1 + this.ranks.damage * 0.25);
+    this.fireRate = this.baseFireRate * (1 + this.ranks.reload * 0.15);
+    this.spread = this.baseSpread * Math.pow(0.85, this.ranks.spread);
+    this.projSpeed = this.baseProjSpeed;
+    this.projectileCount = this.baseProjectileCount + this.ranks.projectiles;
+  };
 
   NeedlestormWeapon.prototype.getCooldown = function () {
     return 1 / this.fireRate;
@@ -148,59 +176,93 @@
     for (var i = 0; i < this.projectileCount; i++) {
       var spreadOff = (i - (this.projectileCount - 1) / 2) * this.spread * 0.5;
       var a = baseAngle + spreadOff + rand(-this.spread, this.spread);
-      game.spawnProjectile(p.x, p.y, Math.cos(a) * this.projSpeed, Math.sin(a) * this.projSpeed, this.damage, 'bullet', 3);
+      game.spawnProjectile(p.x, p.y, Math.cos(a) * this.projSpeed, Math.sin(a) * this.projSpeed, this.damage, 'needle', 2.5);
     }
     this.cooldownRemaining = this.getCooldown();
   };
 
   NeedlestormWeapon.prototype.render = function () { };
 
-  function ArcFieldWeapon() {
-    this.id = 'arcField';
-    this.name = 'Arc Field';
-    this.level = 1;
-    this.radius = 72;
-    this.dps = 22;
-    this.tickRate = 0.15;
-    this.tickTimer = 0;
+  function FlamethrowerWeapon() {
+    this.id = 'flamethrower';
+    this.name = 'Phoenix Breath';
+    this.baseDamage = 3.2;
+    this.baseTurnRate = 3.2;
+    this.baseWidth = 0.42;
+    this.baseRange = 190;
+    this.baseSpeed = 300;
+    this.emitRate = 96;
+    this.ranks = { damage: 0, rotation: 0, width: 0, range: 0 };
+    this.aimAngle = 0;
+    this.hasAim = false;
+    this.engaged = false;
+    this.emitAcc = 0;
     this.cooldownRemaining = 0;
-    this.sparkTimer = 0;
+    this.applyRanks();
   }
 
-  ArcFieldWeapon.prototype.getCooldown = function () { return 0; };
+  FlamethrowerWeapon.prototype.applyRanks = function () {
+    this.damage = this.baseDamage * (1 + this.ranks.damage * 0.25);
+    this.turnRate = this.baseTurnRate * (1 + this.ranks.rotation * 0.28);
+    this.width = this.baseWidth * (1 + this.ranks.width * 0.15);
+    this.range = this.baseRange * (1 + this.ranks.range * 0.12);
+    this.projSpeed = this.baseSpeed;
+  };
 
-  ArcFieldWeapon.prototype.update = function (game, dt) {
-    this.tickTimer -= dt;
-    this.sparkTimer -= dt;
-    if (this.tickTimer > 0) return;
-    this.tickTimer = this.tickRate;
-    var dmg = this.dps * this.tickRate;
-    var rSq = this.radius * this.radius;
+  FlamethrowerWeapon.prototype.getCooldown = function () { return 0; };
+
+  FlamethrowerWeapon.prototype.update = function (game, dt) {
     var p = game.player;
-    for (var i = 0; i < game.enemies.length; i++) {
-      var e = game.enemies[i];
-      if (!e.active) continue;
-      if (distSq(p.x, p.y, e.x, e.y) <= rSq) {
-        game.damageEnemy(e, dmg);
+    var target = game.findNearestEnemyInRange(this.range);
+    this.engaged = !!target;
+
+    if (target) {
+      var desired = Math.atan2(target.y - p.y, target.x - p.x);
+      if (!this.hasAim) {
+        this.aimAngle = desired;
+        this.hasAim = true;
+      } else {
+        var diff = angleDelta(this.aimAngle, desired);
+        var step = this.turnRate * dt;
+        if (Math.abs(diff) <= step) this.aimAngle = desired;
+        else this.aimAngle += (diff > 0 ? 1 : -1) * step;
       }
-    }
-    if (this.sparkTimer <= 0) {
-      game.spawnParticles(p.x + rand(-this.radius, this.radius), p.y + rand(-this.radius, this.radius), '#7c6bff', 3, 40);
-      this.sparkTimer = 0.08;
+
+      this.emitAcc += this.emitRate * dt;
+      while (this.emitAcc >= 1) {
+        this.emitAcc -= 1;
+        this.emitFlame(game);
+      }
+    } else {
+      this.emitAcc = 0;
     }
   };
 
-  ArcFieldWeapon.prototype.tryAttack = function () { /* continuous in update */ };
-
-  ArcFieldWeapon.prototype.render = function (ctx, game) {
+  FlamethrowerWeapon.prototype.emitFlame = function (game) {
     var p = game.player;
+    var half = this.width * 0.5;
+    var offset = rand(-half, half);
+    var t = half > 0.001 ? Math.abs(offset) / half : 0;
+    var angle = this.aimAngle + offset;
+    var speed = this.projSpeed * rand(0.85, 1.12);
+    var size = rand(4.2, 5.6) * (1 - t * 0.72) + 1.2;
+    var color = FLAME_COLORS[Math.min(FLAME_COLORS.length - 1, (t * (FLAME_COLORS.length - 1) + rand(0, 0.6)) | 0)];
+    var life = (this.range / speed) * rand(0.92, 1.08);
+    game.spawnFlameParticle(p.x, p.y, Math.cos(angle) * speed, Math.sin(angle) * speed, this.damage, size, color, this.range, life);
+  };
+
+  FlamethrowerWeapon.prototype.tryAttack = function () { /* continuous in update */ };
+
+  FlamethrowerWeapon.prototype.render = function (ctx, game) {
+    if (!this.hasAim) return;
+    var p = game.player;
+    var reach = Math.min(36, this.range * 0.18);
     ctx.save();
-    ctx.strokeStyle = 'rgba(124, 107, 255, 0.35)';
-    ctx.fillStyle = 'rgba(124, 107, 255, 0.06)';
+    ctx.strokeStyle = this.engaged ? 'rgba(255, 140, 40, 0.45)' : 'rgba(255, 140, 40, 0.15)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, this.radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.cos(this.aimAngle) * reach, p.y + Math.sin(this.aimAngle) * reach);
     ctx.stroke();
     ctx.restore();
   };
@@ -208,13 +270,21 @@
   function HyperLanceWeapon() {
     this.id = 'hyperLance';
     this.name = 'Hyper Lance';
-    this.level = 1;
-    this.damage = 42;
-    this.cooldown = 1.15;
+    this.baseDamage = 42;
+    this.baseCooldown = 1.15;
+    this.baseBeamWidth = 14;
+    this.basePierce = 4;
+    this.ranks = { damage: 0, reload: 0, width: 0, pierce: 0 };
     this.cooldownRemaining = 0;
-    this.beamWidth = 14;
-    this.pierce = 4;
+    this.applyRanks();
   }
+
+  HyperLanceWeapon.prototype.applyRanks = function () {
+    this.damage = this.baseDamage * (1 + this.ranks.damage * 0.25);
+    this.cooldown = this.baseCooldown * Math.pow(0.88, this.ranks.reload);
+    this.beamWidth = this.baseBeamWidth * (1 + this.ranks.width * 0.15);
+    this.pierce = this.basePierce + this.ranks.pierce;
+  };
 
   HyperLanceWeapon.prototype.getCooldown = function () { return this.cooldown; };
 
@@ -253,13 +323,21 @@
   function NovaLauncherWeapon() {
     this.id = 'novaLauncher';
     this.name = 'Nova Launcher';
-    this.level = 1;
-    this.damage = 28;
-    this.cooldown = 1.7;
+    this.baseDamage = 28;
+    this.baseCooldown = 1.7;
+    this.baseProjSpeed = 260;
+    this.baseExplosionRadius = 58;
+    this.ranks = { damage: 0, reload: 0, blast: 0, speed: 0 };
     this.cooldownRemaining = 0;
-    this.projSpeed = 260;
-    this.explosionRadius = 58;
+    this.applyRanks();
   }
+
+  NovaLauncherWeapon.prototype.applyRanks = function () {
+    this.damage = this.baseDamage * (1 + this.ranks.damage * 0.25);
+    this.cooldown = this.baseCooldown * Math.pow(0.88, this.ranks.reload);
+    this.explosionRadius = this.baseExplosionRadius * (1 + this.ranks.blast * 0.15);
+    this.projSpeed = this.baseProjSpeed * (1 + this.ranks.speed * 0.12);
+  };
 
   NovaLauncherWeapon.prototype.getCooldown = function () { return this.cooldown; };
 
@@ -278,37 +356,107 @@
 
   NovaLauncherWeapon.prototype.render = function () { };
 
-  /* ---------- Weapon upgrades ---------- */
+  /* ---------- Skill progression trees ---------- */
 
-  function getWeaponUpgrades(weapon) {
-    var ups = [];
-    if (weapon.id === 'needlestorm') {
-      ups.push({ title: 'Needlestorm: +Fire Rate', archetype: 'Upgrade', desc: 'Shoot 18% faster.', apply: function (w) { w.fireRate *= 1.18; w.level++; } });
-      ups.push({ title: 'Needlestorm: +Bullet Count', archetype: 'Upgrade', desc: 'Fire one extra needle.', apply: function (w) { w.projectileCount = Math.min(w.projectileCount + 1, 6); w.level++; } });
-      ups.push({ title: 'Needlestorm: +Bullet Damage', archetype: 'Upgrade', desc: '+30% bullet damage.', apply: function (w) { w.damage *= 1.3; w.level++; } });
-      ups.push({ title: 'Needlestorm: Tighter Spread', archetype: 'Upgrade', desc: '20% tighter spread.', apply: function (w) { w.spread *= 0.8; w.level++; } });
-    } else if (weapon.id === 'arcField') {
-      ups.push({ title: 'Arc Field: +Radius', archetype: 'Upgrade', desc: '+22% zap radius.', apply: function (w) { w.radius *= 1.22; w.level++; } });
-      ups.push({ title: 'Arc Field: +Damage', archetype: 'Upgrade', desc: '+28% damage per second.', apply: function (w) { w.dps *= 1.28; w.level++; } });
-      ups.push({ title: 'Arc Field: +Tick Rate', archetype: 'Upgrade', desc: 'Zap enemies more frequently.', apply: function (w) { w.tickRate = Math.max(0.06, w.tickRate * 0.82); w.level++; } });
-    } else if (weapon.id === 'hyperLance') {
-      ups.push({ title: 'Hyper Lance: +Beam Damage', archetype: 'Upgrade', desc: '+32% beam damage.', apply: function (w) { w.damage *= 1.32; w.level++; } });
-      ups.push({ title: 'Hyper Lance: Faster Charge', archetype: 'Upgrade', desc: '15% shorter cooldown.', apply: function (w) { w.cooldown *= 0.85; w.level++; } });
-      ups.push({ title: 'Hyper Lance: +Beam Width', archetype: 'Upgrade', desc: 'Wider beam hits more targets.', apply: function (w) { w.beamWidth *= 1.25; w.level++; } });
-      ups.push({ title: 'Hyper Lance: +Pierce', archetype: 'Upgrade', desc: 'Pierce one more enemy.', apply: function (w) { w.pierce += 1; w.level++; } });
-    } else if (weapon.id === 'novaLauncher') {
-      ups.push({ title: 'Nova Launcher: +Blast Radius', archetype: 'Upgrade', desc: '+22% explosion size.', apply: function (w) { w.explosionRadius *= 1.22; w.level++; } });
-      ups.push({ title: 'Nova Launcher: +Blast Damage', archetype: 'Upgrade', desc: '+30% explosion damage.', apply: function (w) { w.damage *= 1.3; w.level++; } });
-      ups.push({ title: 'Nova Launcher: +Rocket Speed', archetype: 'Upgrade', desc: 'Rockets travel 18% faster.', apply: function (w) { w.projSpeed *= 1.18; w.level++; } });
-      ups.push({ title: 'Nova Launcher: Faster Reload', archetype: 'Upgrade', desc: '15% shorter cooldown.', apply: function (w) { w.cooldown *= 0.85; w.level++; } });
-    }
-    return ups;
+  function pctPlus(rank, step) {
+    return '+' + Math.round(rank * step * 100) + '%';
   }
 
-  var FALLBACK_UPGRADES = [
-    { title: 'Emergency Heal', archetype: 'Survival', desc: 'Restore 30% HP.', type: 'fallback', apply: function (g) { var p = g.player; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.3); } },
-    { title: '+Max HP', archetype: 'Survival', desc: '+15 max HP and heal 15.', type: 'fallback', apply: function (g) { var p = g.player; p.maxHp += 15; p.hp = Math.min(p.hp + 15, p.maxHp); } }
-  ];
+  function pctMinus(rank, factor) {
+    var mult = Math.pow(factor, rank);
+    return '-' + Math.round((1 - mult) * 100) + '%';
+  }
+
+  function placeholderSkill(id, label) {
+    return {
+      id: id,
+      label: label,
+      maxRank: SKILL_MAX_RANK,
+      placeholder: true,
+      format: function () { return '—'; }
+    };
+  }
+
+  function getProgressionTiers(weaponId) {
+    var tier1 = [];
+    if (weaponId === 'needlestorm') {
+      tier1 = [
+        { id: 'damage', label: 'Damage', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.25); } },
+        { id: 'reload', label: 'Fire Rate', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.15); } },
+        { id: 'projectiles', label: 'Needles', maxRank: SKILL_MAX_RANK, format: function (r) { return '+' + r; } },
+        { id: 'spread', label: 'Spread', maxRank: SKILL_MAX_RANK, format: function (r) { return pctMinus(r, 0.85); } }
+      ];
+    } else if (weaponId === 'flamethrower') {
+      tier1 = [
+        { id: 'damage', label: 'Damage', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.25); } },
+        { id: 'rotation', label: 'Rotation Speed', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.28); } },
+        { id: 'width', label: 'Flame Width', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.15); } },
+        { id: 'range', label: 'Flame Range', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.12); } }
+      ];
+    } else if (weaponId === 'hyperLance') {
+      tier1 = [
+        { id: 'damage', label: 'Damage', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.25); } },
+        { id: 'reload', label: 'Reload Time', maxRank: SKILL_MAX_RANK, format: function (r) { return pctMinus(r, 0.88); } },
+        { id: 'width', label: 'Beam Width', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.15); } },
+        { id: 'pierce', label: 'Pierce', maxRank: 6, format: function (r) { return '+' + r; } }
+      ];
+    } else if (weaponId === 'novaLauncher') {
+      tier1 = [
+        { id: 'damage', label: 'Damage', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.25); } },
+        { id: 'reload', label: 'Reload Time', maxRank: SKILL_MAX_RANK, format: function (r) { return pctMinus(r, 0.88); } },
+        { id: 'blast', label: 'Blast Radius', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.15); } },
+        { id: 'speed', label: 'Rocket Speed', maxRank: SKILL_MAX_RANK, format: function (r) { return pctPlus(r, 0.12); } }
+      ];
+    }
+
+    return [
+      { tier: 1, title: 'Tier 1', unlockLevel: TIER_UNLOCK_LEVEL[1], skills: tier1 },
+      {
+        tier: 2,
+        title: 'Tier 2',
+        unlockLevel: TIER_UNLOCK_LEVEL[2],
+        skills: [
+          placeholderSkill('t2_a', 'Placeholder A'),
+          placeholderSkill('t2_b', 'Placeholder B'),
+          placeholderSkill('t2_c', 'Placeholder C')
+        ]
+      },
+      {
+        tier: 3,
+        title: 'Tier 3',
+        unlockLevel: TIER_UNLOCK_LEVEL[3],
+        skills: [
+          placeholderSkill('t3_a', 'Placeholder A'),
+          placeholderSkill('t3_b', 'Placeholder B'),
+          placeholderSkill('t3_c', 'Placeholder C')
+        ]
+      }
+    ];
+  }
+
+  function getSpendableSkills(weaponId, playerLevel) {
+    var tiers = getProgressionTiers(weaponId);
+    var list = [];
+    for (var t = 0; t < tiers.length; t++) {
+      if (playerLevel < tiers[t].unlockLevel) continue;
+      for (var s = 0; s < tiers[t].skills.length; s++) {
+        var skill = tiers[t].skills[s];
+        if (skill.placeholder) continue;
+        list.push(skill);
+      }
+    }
+    return list;
+  }
+
+  function findSkillDef(weaponId, skillId) {
+    var tiers = getProgressionTiers(weaponId);
+    for (var t = 0; t < tiers.length; t++) {
+      for (var s = 0; s < tiers[t].skills.length; s++) {
+        if (tiers[t].skills[s].id === skillId) return tiers[t].skills[s];
+      }
+    }
+    return null;
+  }
 
   /* ---------- Input ---------- */
 
@@ -431,6 +579,14 @@
     this.r = 4; this.damage = 10;
     this.kind = 'bullet';
     this.explosionRadius = 0;
+    this.originX = 0; this.originY = 0;
+    this.maxRange = 0;
+    this.life = 0; this.maxLife = 0;
+    this.canDamage = true;
+    this.dissolving = false;
+    this.baseSize = 4;
+    this.color = '#3dffa8';
+    this.hitEnemies = null;
   }
 
   function Pickup() {
@@ -455,9 +611,11 @@
     this.time = 0;
     this.score = 0;
     this.kills = 0;
-    this.level = 1;
+    this.level = 0;
     this.xp = 0;
-    this.xpToNext = getXpToNext(1);
+    this.xpToNext = getXpToNext(0);
+    this.skillPoints = 0;
+    this.autoSkill = false;
     this.player = new Player();
     this.weapon = null;
     this.basicAttackCooldown = 0;
@@ -468,13 +626,12 @@
     this.particles = [];
     this.spawnTimer = 0;
     this.difficulty = 0;
-    this.levelUpOffers = [];
     this.hudDirty = true;
     this.lastHudUpdate = 0;
     this.lastTime = 0;
     this.rafId = 0;
     this._pauseLatch = false;
-    this._upgradeLatch = false;
+    this._helpReturn = 'menu';
     this.width = 0;
     this.height = 0;
     this.best = loadBest();
@@ -499,12 +656,16 @@
     $('btn-restart-pause').addEventListener('click', function () { self.start(); });
     $('btn-restart-go').addEventListener('click', function () { self.start(); });
     $('btn-resume').addEventListener('click', function () { self.resume(); });
+    $('btn-concede').addEventListener('click', function () { self.concede(); });
+    $('btn-auto-skill').addEventListener('click', function () { self.toggleAutoSkill(); });
     $('btn-pause').addEventListener('click', function () { self.togglePause(); });
-
-    function toggleHelp() { $('how-to-play').classList.toggle('is-visible'); }
-    $('btn-how-menu').addEventListener('click', toggleHelp);
-    $('btn-how-pause').addEventListener('click', toggleHelp);
-    $('btn-help-top').addEventListener('click', toggleHelp);
+    $('btn-how-menu').addEventListener('click', function () { self.openHelp(); });
+    $('btn-how-pause').addEventListener('click', function () { self.openHelp(); });
+    $('btn-help-top').addEventListener('click', function () { self.openHelp(); });
+    $('btn-how-back').addEventListener('click', function () { self.closeHelp(); });
+    $('btn-how-resume').addEventListener('click', function () { self.resume(); });
+    $('btn-how-restart').addEventListener('click', function () { self.start(); });
+    $('btn-how-concede').addEventListener('click', function () { self.concede(); });
 
     document.querySelectorAll('.hud-speed-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -534,14 +695,51 @@
 
   Game.prototype.hideOverlays = function () {
     document.querySelectorAll('.game-overlay').forEach(function (el) { el.classList.remove('is-visible'); });
-    document.getElementById('how-to-play').classList.remove('is-visible');
+  };
+
+  Game.prototype.openHelp = function () {
+    if (this.status === 'howto') return;
+
+    if (this.status === 'playing') {
+      this.status = 'paused';
+      this._helpReturn = 'paused';
+    } else {
+      this._helpReturn = this.status;
+    }
+
+    var inRun = this._helpReturn === 'paused';
+    document.querySelectorAll('.howto-inrun').forEach(function (el) {
+      el.classList.toggle('is-hidden', !inRun);
+    });
+
+    this.status = 'howto';
+    this.showOverlay('overlay-howto');
+  };
+
+  Game.prototype.closeHelp = function () {
+    if (this.status !== 'howto') return;
+    var back = this._helpReturn || 'menu';
+    if (back === 'paused') {
+      this.status = 'paused';
+      this.syncAutoSkillButton();
+      this.renderProgression();
+      this.showOverlay('overlay-pause');
+      return;
+    }
+    if (back === 'weapon-select') {
+      this.status = 'weapon-select';
+      this.showWeaponSelect();
+      return;
+    }
+    this.status = 'menu';
+    this.showOverlay('overlay-menu');
   };
 
   Game.prototype.start = function () {
     this.reset();
-    this.status = 'playing';
-    this.hideOverlays();
+    this.status = 'weapon-select';
     document.getElementById('game-hud').classList.remove('is-hidden');
+    this.showWeaponSelect();
     this.hudDirty = true;
     this.lastTime = performance.now();
     cancelAnimationFrame(this.rafId);
@@ -550,12 +748,12 @@
 
   Game.prototype.reset = function () {
     this.time = 0; this.score = 0; this.kills = 0;
-    this.level = 1; this.xp = 0; this.xpToNext = getXpToNext(1);
+    this.level = 0; this.xp = 0; this.xpToNext = getXpToNext(0);
+    this.skillPoints = 0;
     this.spawnTimer = 0; this.difficulty = 0;
     this.weapon = null;
     this.basicAttackCooldown = 0;
     this.effects = [];
-    this.levelUpOffers = [];
     this.player.reset(this.width * 0.5, this.height * 0.5);
     this.enemies.forEach(function (e) { e.active = false; });
     this.projectiles.forEach(function (p) { p.active = false; });
@@ -573,19 +771,27 @@
   Game.prototype.togglePause = function () {
     if (this.status === 'playing') this.pause();
     else if (this.status === 'paused') this.resume();
+    else if (this.status === 'howto' && this._helpReturn === 'paused') this.resume();
   };
 
   Game.prototype.pause = function () {
     if (this.status !== 'playing') return;
     this.status = 'paused';
+    this.syncAutoSkillButton();
+    this.renderProgression();
     this.showOverlay('overlay-pause');
   };
 
   Game.prototype.resume = function () {
-    if (this.status !== 'paused') return;
+    if (this.status !== 'paused' && this.status !== 'howto') return;
     this.status = 'playing';
     this.hideOverlays();
     this.lastTime = performance.now();
+  };
+
+  Game.prototype.concede = function () {
+    if (this.status !== 'paused' && this.status !== 'playing' && this.status !== 'howto') return;
+    this.endGame();
   };
 
   Game.prototype.loop = function (now) {
@@ -602,32 +808,13 @@
   };
 
   Game.prototype.handleInput = function () {
-    if (this.status === 'level-up') {
-      if (this._upgradeLatch) return;
-      var choiceKeys = ['Digit1', 'Digit2', 'Digit3', 'Digit4'];
-      var picked = false;
-      for (var ci = 0; ci < choiceKeys.length; ci++) {
-        if (ci < this.levelUpOffers.length && this.input.keys[choiceKeys[ci]]) {
-          this._upgradeLatch = true;
-          this.applyLevelUpChoice(ci);
-          picked = true;
-          break;
-        }
-      }
-      if (!picked) {
-        var anyHeld = false;
-        for (var hi = 0; hi < choiceKeys.length; hi++) {
-          if (hi < this.levelUpOffers.length && this.input.keys[choiceKeys[hi]]) anyHeld = true;
-        }
-        if (!anyHeld) this._upgradeLatch = false;
-      }
-      return;
-    }
+    if (this.status === 'weapon-select' || this.status === 'menu' || this.status === 'game-over') return;
     if (this.input.keys.Space || this.input.keys.Escape) {
       if (!this._pauseLatch) {
         this._pauseLatch = true;
         if (this.status === 'playing') this.pause();
         else if (this.status === 'paused') this.resume();
+        else if (this.status === 'howto') this.closeHelp();
       }
     } else {
       this._pauseLatch = false;
@@ -692,7 +879,7 @@
     var w = this.weapon;
     if (w.cooldownRemaining > 0) w.cooldownRemaining -= dt;
     w.update(this, dt);
-    if (w.id !== 'arcField') w.tryAttack(this);
+    if (w.id !== 'flamethrower') w.tryAttack(this);
     this.hudDirty = true;
   };
 
@@ -714,6 +901,17 @@
     return best;
   };
 
+  Game.prototype.findNearestEnemyInRange = function (range) {
+    var p = this.player, best = null, bestD = range * range;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (!e.active) continue;
+      var d = distSq(p.x, p.y, e.x, e.y);
+      if (d <= bestD) { bestD = d; best = e; }
+    }
+    return best;
+  };
+
   Game.prototype.spawnProjectile = function (x, y, vx, vy, damage, kind, radius, explosionRadius) {
     for (var i = 0; i < this.projectiles.length; i++) {
       var pr = this.projectiles[i];
@@ -723,6 +921,38 @@
         pr.damage = damage; pr.kind = kind || 'bullet';
         pr.r = radius || 4;
         pr.explosionRadius = explosionRadius || 0;
+        pr.canDamage = true;
+        pr.dissolving = false;
+        pr.life = 0;
+        pr.maxLife = 0;
+        pr.color = kind === 'rocket' ? '#ffc14d' : '#3dffa8';
+        pr.baseSize = pr.r;
+        return pr;
+      }
+    }
+    return null;
+  };
+
+  Game.prototype.spawnFlameParticle = function (x, y, vx, vy, damage, size, color, maxRange, life) {
+    for (var i = 0; i < this.projectiles.length; i++) {
+      var pr = this.projectiles[i];
+      if (!pr.active) {
+        pr.active = true;
+        pr.x = x; pr.y = y; pr.vx = vx; pr.vy = vy;
+        pr.damage = damage;
+        pr.kind = 'flame';
+        pr.r = size;
+        pr.baseSize = size;
+        pr.color = color;
+        pr.explosionRadius = 0;
+        pr.originX = x;
+        pr.originY = y;
+        pr.maxRange = maxRange;
+        pr.life = life;
+        pr.maxLife = life;
+        pr.canDamage = true;
+        pr.dissolving = false;
+        pr.hitEnemies = [];
         return pr;
       }
     }
@@ -781,6 +1011,25 @@
       if (!pr.active) continue;
       pr.x += pr.vx * dt;
       pr.y += pr.vy * dt;
+
+      if (pr.kind === 'flame') {
+        pr.life -= dt;
+        var traveled = Math.sqrt(distSq(pr.x, pr.y, pr.originX, pr.originY));
+        var dissolveAt = pr.maxRange * 0.7;
+        if (traveled >= dissolveAt || pr.life <= pr.maxLife * 0.3) {
+          pr.dissolving = true;
+          pr.canDamage = false;
+        }
+        if (pr.dissolving) {
+          var fade = clamp(pr.life / Math.max(0.001, pr.maxLife * 0.3), 0, 1);
+          pr.r = Math.max(0.4, pr.baseSize * fade);
+        }
+        if (pr.life <= 0 || traveled >= pr.maxRange) {
+          pr.active = false;
+        }
+        continue;
+      }
+
       if (pr.x < -40 || pr.x > this.width + 40 || pr.y < -40 || pr.y > this.height + 40) {
         pr.active = false;
       }
@@ -822,11 +1071,20 @@
     for (var i = 0; i < this.projectiles.length; i++) {
       var pr = this.projectiles[i];
       if (!pr.active) continue;
+      if (pr.kind === 'flame' && !pr.canDamage) continue;
+
       for (var j = 0; j < this.enemies.length; j++) {
         var e = this.enemies[j];
         if (!e.active) continue;
         var hitR = pr.r + e.r;
         if (distSq(pr.x, pr.y, e.x, e.y) < hitR * hitR) {
+          if (pr.kind === 'flame') {
+            if (!pr.hitEnemies) pr.hitEnemies = [];
+            if (pr.hitEnemies.indexOf(e) >= 0) continue;
+            this.damageEnemy(e, pr.damage);
+            pr.hitEnemies.push(e);
+            continue;
+          }
           pr.active = false;
           if (pr.kind === 'rocket') {
             this.explodeAt(pr.x, pr.y, pr.damage, pr.explosionRadius);
@@ -905,95 +1163,187 @@
   Game.prototype.levelUp = function () {
     this.level++;
     this.xpToNext = getXpToNext(this.level);
-    this.status = 'level-up';
-    this.buildLevelUpOffers();
-    this.showLevelUp();
+    this.skillPoints++;
+    this.player.hp = Math.min(this.player.maxHp, this.player.hp + LEVEL_UP_HEAL);
+    this.spawnParticles(this.player.x, this.player.y, '#3dffa8', 10, 100);
+    if (this.autoSkill) this.flushAutoSkills();
     this.hudDirty = true;
   };
 
-  Game.prototype.buildLevelUpOffers = function () {
-    var offers = [];
-
-    if (!this.weapon) {
-      var ids = Object.keys(WEAPON_CATALOG).slice();
-      while (ids.length) {
-        var idx = (Math.random() * ids.length) | 0;
-        var wid = ids.splice(idx, 1)[0];
-        var cat = WEAPON_CATALOG[wid];
-        offers.push({
-          type: 'weapon',
-          weaponId: wid,
-          title: cat.name,
-          archetype: cat.archetype,
-          desc: cat.tagline,
-          detail: cat.description
-        });
-      }
-    } else {
-      var pool = [];
-      var ups = getWeaponUpgrades(this.weapon);
-      for (var u = 0; u < ups.length; u++) {
-        pool.push({
-          type: 'weaponUpgrade',
-          weaponRef: this.weapon,
-          title: ups[u].title,
-          archetype: ups[u].archetype,
-          desc: ups[u].desc,
-          applyFn: ups[u].apply
-        });
-      }
-      if (Math.random() < 0.15) {
-        var fb = FALLBACK_UPGRADES[(Math.random() * FALLBACK_UPGRADES.length) | 0];
-        pool.push({ type: 'fallback', title: fb.title, archetype: fb.archetype, desc: fb.desc, applyGame: fb.apply });
-      }
-      while (offers.length < UPGRADES_PER_LEVEL && pool.length) {
-        var pi = (Math.random() * pool.length) | 0;
-        offers.push(pool.splice(pi, 1)[0]);
-      }
-    }
-    this.levelUpOffers = offers;
+  Game.prototype.toggleAutoSkill = function () {
+    this.autoSkill = !this.autoSkill;
+    this.syncAutoSkillButton();
+    if (this.autoSkill) this.flushAutoSkills();
   };
 
-  Game.prototype.showLevelUp = function () {
-    var self = this;
-    var grid = document.getElementById('upgrade-grid');
-    var hint = document.getElementById('levelup-hint');
-    if (hint) {
-      var maxKey = this.levelUpOffers.length;
-      hint.textContent = 'Choose a weapon or upgrade. Press 1' +
-        (maxKey > 1 ? '–' + maxKey : '') + ' or tap a card.';
+  Game.prototype.syncAutoSkillButton = function () {
+    var btn = document.getElementById('btn-auto-skill');
+    if (!btn) return;
+    btn.classList.toggle('is-on', this.autoSkill);
+    btn.setAttribute('aria-pressed', this.autoSkill ? 'true' : 'false');
+  };
+
+  Game.prototype.findLowestSkill = function () {
+    if (!this.weapon) return null;
+    var rows = getSpendableSkills(this.weapon.id, this.level);
+    var best = null;
+    var bestRank = Infinity;
+    for (var i = 0; i < rows.length; i++) {
+      var rank = this.weapon.ranks[rows[i].id] || 0;
+      if (rank >= rows[i].maxRank) continue;
+      if (rank < bestRank) {
+        bestRank = rank;
+        best = rows[i];
+      }
     }
+    return best;
+  };
+
+  Game.prototype.autoSpendLowest = function () {
+    if (this.skillPoints <= 0 || !this.weapon) return false;
+    var skill = this.findLowestSkill();
+    if (!skill) return false;
+    var rank = this.weapon.ranks[skill.id] || 0;
+    this.weapon.ranks[skill.id] = rank + 1;
+    this.weapon.applyRanks();
+    this.skillPoints--;
+    this.hudDirty = true;
+    return true;
+  };
+
+  Game.prototype.flushAutoSkills = function () {
+    if (!this.autoSkill) return;
+    var spent = false;
+    while (this.autoSpendLowest()) spent = true;
+    if (spent && this.status === 'paused') this.renderProgression();
+  };
+
+  Game.prototype.showWeaponSelect = function () {
+    var self = this;
+    var grid = document.getElementById('weapon-select-grid');
     grid.innerHTML = '';
-    this.levelUpOffers.forEach(function (offer, i) {
+    Object.keys(WEAPON_CATALOG).forEach(function (wid) {
+      var cat = WEAPON_CATALOG[wid];
       var card = document.createElement('button');
       card.type = 'button';
       card.className = 'upgrade-card';
       card.innerHTML =
-        '<span class="upgrade-card__key">[' + (i + 1) + ']</span>' +
-        '<span class="upgrade-card__archetype">' + offer.archetype + '</span>' +
-        '<div class="upgrade-card__title">' + offer.title + '</div>' +
-        '<p class="upgrade-card__desc">' + offer.desc + '</p>';
-      card.addEventListener('click', function () { self.applyLevelUpChoice(i); });
+        '<span class="upgrade-card__icon">' + cat.icon + '</span>' +
+        '<span class="upgrade-card__archetype">' + cat.archetype + '</span>' +
+        '<div class="upgrade-card__title">' + cat.name + '</div>' +
+        '<p class="upgrade-card__desc">' + cat.tagline + '</p>';
+      card.addEventListener('click', function () { self.chooseStartingWeapon(wid); });
       grid.appendChild(card);
     });
-    this.showOverlay('overlay-levelup');
+    this.showOverlay('overlay-weapon-select');
   };
 
-  Game.prototype.applyLevelUpChoice = function (index) {
-    if (this.status !== 'level-up') return;
-    var offer = this.levelUpOffers[index];
-    if (!offer) return;
-    if (offer.type === 'weapon') {
-      this.setWeapon(offer.weaponId);
-    } else if (offer.type === 'weaponUpgrade') {
-      offer.applyFn(offer.weaponRef);
-    } else if (offer.type === 'fallback') {
-      offer.applyGame(this);
-    }
+  Game.prototype.chooseStartingWeapon = function (id) {
+    if (this.status !== 'weapon-select') return;
+    if (!this.setWeapon(id)) return;
     this.status = 'playing';
     this.hideOverlays();
     this.lastTime = performance.now();
     this.hudDirty = true;
+  };
+
+  Game.prototype.renderProgression = function () {
+    var self = this;
+    var panel = document.getElementById('progression-panel');
+    var pointsEl = document.getElementById('upgrade-skill-points');
+    pointsEl.textContent = this.skillPoints;
+    panel.innerHTML = '';
+
+    if (!this.weapon) {
+      panel.innerHTML = '<p>No weapon selected.</p>';
+      return;
+    }
+
+    var cat = WEAPON_CATALOG[this.weapon.id];
+    var header = document.createElement('div');
+    header.className = 'progression-weapon';
+    header.innerHTML =
+      '<div class="progression-weapon__icon">' + cat.icon + '</div>' +
+      '<div><div class="progression-weapon__name">' + cat.name + '</div>' +
+      '<div class="progression-weapon__archetype">' + cat.archetype + '</div></div>';
+    panel.appendChild(header);
+
+    var tiers = getProgressionTiers(this.weapon.id);
+    tiers.forEach(function (tier) {
+      var unlocked = self.level >= tier.unlockLevel;
+      var section = document.createElement('section');
+      section.className = 'progression-tier' + (unlocked ? '' : ' is-locked');
+
+      var title = document.createElement('div');
+      title.className = 'progression-tier__title';
+      title.innerHTML = unlocked
+        ? '<span>' + tier.title + '</span>'
+        : '<span>' + tier.title + '</span><span class="progression-tier__lock">Unlocks at level ' + tier.unlockLevel + '</span>';
+      section.appendChild(title);
+
+      tier.skills.forEach(function (row) {
+        var rank = self.weapon.ranks[row.id] || 0;
+        var rowEl = document.createElement('div');
+        var isPlaceholder = !!row.placeholder;
+        var canBuy = unlocked && !isPlaceholder && self.skillPoints > 0 && rank < row.maxRank;
+        rowEl.className = 'progression-row' + (isPlaceholder || !unlocked ? ' is-disabled' : '');
+
+        var pips = '';
+        for (var i = 0; i < row.maxRank; i++) {
+          pips += '<span class="progression-pip' + (!isPlaceholder && i < rank ? ' is-filled' : '') + '"></span>';
+        }
+
+        var bonusText = isPlaceholder ? 'Soon' : (unlocked ? row.format(rank) : 'Locked');
+        rowEl.innerHTML =
+          '<div class="progression-row__label">' + row.label + '</div>' +
+          '<div class="progression-track">' + pips + '</div>' +
+          '<div class="progression-row__bonus">' + bonusText + '</div>';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'progression-row__btn';
+        btn.textContent = '+';
+        btn.disabled = !canBuy;
+        btn.setAttribute('aria-label', 'Upgrade ' + row.label);
+        if (canBuy) {
+          btn.addEventListener('click', function () {
+            self.spendSkillPoint(row.id);
+          });
+        }
+        rowEl.appendChild(btn);
+        section.appendChild(rowEl);
+      });
+
+      panel.appendChild(section);
+    });
+  };
+
+  Game.prototype.spendSkillPoint = function (skillId) {
+    if (this.skillPoints <= 0 || !this.weapon) return;
+
+    var def = findSkillDef(this.weapon.id, skillId);
+    if (!def || def.placeholder) return;
+
+    var tiers = getProgressionTiers(this.weapon.id);
+    var unlockLevel = 0;
+    for (var t = 0; t < tiers.length; t++) {
+      for (var s = 0; s < tiers[t].skills.length; s++) {
+        if (tiers[t].skills[s].id === skillId) {
+          unlockLevel = tiers[t].unlockLevel;
+          break;
+        }
+      }
+    }
+    if (this.level < unlockLevel) return;
+
+    var rank = this.weapon.ranks[skillId] || 0;
+    if (rank >= def.maxRank) return;
+    this.weapon.ranks[skillId] = rank + 1;
+    this.weapon.applyRanks();
+
+    this.skillPoints--;
+    this.hudDirty = true;
+    this.renderProgression();
   };
 
   Game.prototype.endGame = function () {
@@ -1015,8 +1365,7 @@
 
   Game.prototype.getWeaponHudInfo = function () {
     if (!this.weapon) {
-      var ready = this.basicAttackCooldown <= 0 ? 'Ready' : this.basicAttackCooldown.toFixed(1) + 's';
-      return { names: 'Basic Pulse', ready: ready };
+      return { names: '—', ready: '—' };
     }
     var ready = this.weapon.cooldownRemaining <= 0 ? 'Ready' : this.weapon.cooldownRemaining.toFixed(1) + 's';
     return { names: this.weapon.name, ready: ready };
@@ -1030,6 +1379,7 @@
     document.getElementById('hud-hp-text').textContent = Math.ceil(p.hp) + ' / ' + p.maxHp;
     document.getElementById('hud-level').textContent = this.level;
     document.getElementById('hud-xp-fill').style.width = (this.xp / this.xpToNext * 100) + '%';
+    document.getElementById('hud-skill-points').textContent = this.skillPoints;
     document.getElementById('hud-score').textContent = this.score;
     document.getElementById('hud-time').textContent = formatTime(this.time);
     document.getElementById('hud-weapons').textContent = wh.names;
@@ -1122,6 +1472,35 @@
     for (var k = 0; k < this.projectiles.length; k++) {
       var pr = this.projectiles[k];
       if (!pr.active) continue;
+      if (pr.kind === 'flame') {
+        var fade = pr.maxLife > 0 ? clamp(pr.life / pr.maxLife, 0, 1) : 1;
+        if (pr.dissolving) fade *= 0.85;
+        ctx.globalAlpha = 0.35 + fade * 0.65;
+        ctx.fillStyle = pr.color;
+        ctx.beginPath();
+        ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      if (pr.kind === 'needle') {
+        var len = Math.sqrt(pr.vx * pr.vx + pr.vy * pr.vy) || 1;
+        var nx = pr.vx / len;
+        var ny = pr.vy / len;
+        var halfLen = 7;
+        ctx.strokeStyle = '#3dffa8';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pr.x - nx * halfLen, pr.y - ny * halfLen);
+        ctx.lineTo(pr.x + nx * halfLen, pr.y + ny * halfLen);
+        ctx.stroke();
+        ctx.fillStyle = '#b8ffe0';
+        ctx.beginPath();
+        ctx.arc(pr.x + nx * halfLen, pr.y + ny * halfLen, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       ctx.fillStyle = pr.kind === 'rocket' ? '#ffc14d' : '#3dffa8';
       ctx.beginPath();
       ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);

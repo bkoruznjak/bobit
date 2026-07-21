@@ -5,7 +5,7 @@ import {
   resetAsteroids,
   updateAsteroidSpawning,
 } from './asteroids.js';
-import { createCamera, resetCamera, updateCamera } from './camera.js';
+import { addShake, createCamera, resetCamera, updateCamera } from './camera.js';
 import { resolveCollisions } from './collision.js';
 import { applyGravity } from './gravity.js';
 import {
@@ -209,6 +209,7 @@ export function createGame(canvas) {
     if (col.hit) {
       var damaged = damagePlayer(player, col.damage);
       if (damaged) {
+        addShake(camera, CONFIG.SHAKE_STRENGTH);
         for (var i = 0; i < col.impacts.length; i++) {
           var imp = col.impacts[i];
           if (!imp.strong) continue;

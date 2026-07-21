@@ -3,13 +3,23 @@ export const CONFIG = {
   DEBUG: false,
 
   /* Player */
-  PLAYER_RADIUS: 18,
+  PLAYER_RADIUS: 20,
   PLAYER_ACCEL: 520,
   PLAYER_DRAG: 1.8,
   PLAYER_MAX_SPEED: 280,
   PLAYER_MAX_HP: 100,
   PLAYER_INVULN_TIME: 0.65,
   POINTER_ACCEL_SCALE: 1.15,
+  PLAYER_SPIN_SPEED: 0.55,
+
+  /* Earth globe colors */
+  COLOR_OCEAN: '#1b4f8c',
+  COLOR_OCEAN_DEEP: '#0d2f57',
+  COLOR_LAND: '#3dffa8',
+  COLOR_LAND_DIM: '#2bc484',
+  COLOR_CLOUD: 'rgba(238, 242, 248, 0.22)',
+  COLOR_ATMOSPHERE: 'rgba(61, 255, 168, 0.35)',
+  COLOR_GLOBE_SHADE: 'rgba(11, 15, 20, 0.35)',
 
   /* Gravity — inverse-square base, extra punch when close */
   GRAVITY_STRENGTH: 420000,
