@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Orbit — Bobit</title>
+    <meta name="description" content="A minimalist gravity arcade. Guide your planet, bend asteroid paths, survive as long as you can.">
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page">
+    <div class="game-shell">
+        <header class="game-topbar">
+            <a href="../../games.html">← Games</a>
+            <span class="game-topbar__title">Orbit</span>
+            <span class="game-topbar__spacer" aria-hidden="true"></span>
+        </header>
+
+        <div class="game-stage">
+            <canvas id="game-canvas" aria-label="Orbit game arena"></canvas>
+
+            <div class="game-overlay is-visible" id="overlay-ready">
+                <div class="overlay-panel">
+                    <h1>Orbit</h1>
+                    <p>Steer your planet. Nearby asteroids curve toward your gravity well — dodge hits and survive.</p>
+                    <p class="overlay-hint">
+                        <strong>Move:</strong> WASD or arrow keys<br>
+                        <strong>Or:</strong> click/touch and hold on the canvas — your planet accelerates toward that point<br>
+                        <strong>Pause:</strong> Esc or Space
+                    </p>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-play">Play</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="overlay-pause">
+                <div class="overlay-panel">
+                    <h2>Paused</h2>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-resume">Resume</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-restart-pause">Restart</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="overlay-gameover">
+                <div class="overlay-panel">
+                    <h2>Game Over</h2>
+                    <div class="overlay-stats">
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Score</div>
+                            <div class="overlay-stat__value" id="go-score">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Time</div>
+                            <div class="overlay-stat__value" id="go-time">0:00</div>
+                        </div>
+                    </div>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-restart-go">Restart</button>
+                        <a href="../../games.html" class="game-btn game-btn--secondary">Back to Games</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="game-hud is-hidden" id="game-hud">
+            <div class="game-hud__inner">
+                <div class="hud-stat hud-hp">
+                    <span class="hud-stat__label">HP</span>
+                    <div class="hud-bar"><div class="hud-bar__fill" id="hud-hp-fill"></div></div>
+                    <span class="hud-stat__value" id="hud-hp-text">100 / 100</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-stat__label">Score</span>
+                    <span class="hud-stat__value" id="hud-score">0</span>
+                </div>
+                <div class="hud-stat">
+                    <span class="hud-stat__label">Time</span>
+                    <span class="hud-stat__value" id="hud-time">0:00</span>
+                </div>
+                <div class="hud-controls">
+                    <button type="button" class="hud-icon-btn" id="btn-pause" aria-label="Pause game">⏸</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
