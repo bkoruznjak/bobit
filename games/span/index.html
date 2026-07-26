@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPAN — Bobit</title>
+    <meta name="description" content="Build a bridge. Get the wagon across. Anyone can cross — engineers optimize.">
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page">
+    <div class="game-shell">
+        <header class="game-topbar">
+            <a href="../../games.html">← Games</a>
+            <span class="game-topbar__title">SPAN</span>
+            <div class="game-topbar__actions">
+                <button type="button" class="game-btn game-btn--top" id="btn-reset" title="Reset level">Reset</button>
+            </div>
+        </header>
+
+        <div class="game-stage">
+            <canvas id="game-canvas" aria-label="SPAN bridge builder"></canvas>
+
+            <div class="game-overlay is-visible" id="overlay-ready">
+                <div class="overlay-panel">
+                    <p class="overlay-kicker">Contract 001</p>
+                    <h1>First Crossing</h1>
+                    <p>Build a structure across the gap so the wagon can reach the far platform.</p>
+                    <p class="overlay-hint">
+                        <strong>Beam:</strong> drag between green anchors<br>
+                        <strong>Box:</strong> tap to place supports<br>
+                        <strong>Start:</strong> run the wagon across your bridge
+                    </p>
+                    <p class="overlay-tagline">Anyone can cross. Engineers optimize.</p>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-start-build">Start Building</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="overlay-paused">
+                <div class="overlay-panel">
+                    <h2>Paused</h2>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-resume">Resume</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-stop">Back to Build</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="overlay-success">
+                <div class="overlay-panel overlay-panel--report">
+                    <p class="overlay-kicker" id="suc-medal">● Bronze</p>
+                    <h2 id="success-title">Contract Complete</h2>
+                    <p class="overlay-rating" id="suc-rating">Adequate</p>
+
+                    <div class="overlay-stats overlay-stats--3">
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Time</div>
+                            <div class="overlay-stat__value" id="suc-time">0:00</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Cost</div>
+                            <div class="overlay-stat__value" id="suc-cost">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Integrity</div>
+                            <div class="overlay-stat__value" id="suc-integrity">100%</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Beams</div>
+                            <div class="overlay-stat__value" id="suc-beams">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Boxes</div>
+                            <div class="overlay-stat__value" id="suc-boxes">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Peak Stress</div>
+                            <div class="overlay-stat__value" id="suc-peak">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="score-breakdown">
+                        <div class="score-row"><span>Material Efficiency</span><span id="suc-material">0</span></div>
+                        <div class="score-row"><span>Crossing Speed</span><span id="suc-speed">0</span></div>
+                        <div class="score-row"><span>Stability</span><span id="suc-stability">0</span></div>
+                        <div class="score-row"><span>Structural Integrity</span><span id="suc-integrity-score">0</span></div>
+                        <div class="score-row score-row--total"><span>Total Score</span><span id="suc-total">0</span></div>
+                    </div>
+
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-retry-success">Improve Design</button>
+                        <button type="button" class="game-btn game-btn--secondary" id="btn-next-level" disabled title="Coming soon">Next Contract</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="overlay-failure">
+                <div class="overlay-panel">
+                    <h2>Crossing Failed</h2>
+                    <p id="fail-reason">Wagon fell into the gap</p>
+                    <div class="overlay-stats">
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Time</div>
+                            <div class="overlay-stat__value" id="fail-time">0:00</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Broken</div>
+                            <div class="overlay-stat__value" id="fail-broken">0</div>
+                        </div>
+                        <div class="overlay-stat">
+                            <div class="overlay-stat__label">Peak Stress</div>
+                            <div class="overlay-stat__value" id="fail-peak">0%</div>
+                        </div>
+                    </div>
+                    <div class="overlay-actions">
+                        <button type="button" class="game-btn" id="btn-retry-fail">Retry Build</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-stage HUD (always on top of canvas, never below the fold) -->
+            <div class="stage-hud is-hidden" id="game-hud">
+                <div class="stage-hud__panel" id="hud-build">
+                    <div class="hud-tools" role="toolbar" aria-label="Materials">
+                        <button type="button" class="hud-tool is-active" data-tool="beam" title="Wooden Beam">Beam</button>
+                        <button type="button" class="hud-tool" data-tool="box" title="Support Box">Box</button>
+                        <button type="button" class="hud-tool" data-tool="select" title="Select / Delete">Select</button>
+                    </div>
+                    <div class="hud-stats-row">
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Cost</span>
+                            <span class="hud-stat__value" id="stat-cost">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Beams</span>
+                            <span class="hud-stat__value" id="stat-beams">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Boxes</span>
+                            <span class="hud-stat__value" id="stat-boxes">0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Cargo</span>
+                            <span class="hud-stat__value" id="stat-cargo">0</span>
+                        </div>
+                    </div>
+                    <div class="hud-cargo">
+                        <button type="button" class="hud-icon-btn" id="btn-cargo-minus" aria-label="Remove cargo wagon" title="Remove cargo">−</button>
+                        <span class="hud-cargo__label">Wagons</span>
+                        <button type="button" class="hud-icon-btn" id="btn-cargo-plus" aria-label="Add cargo wagon" title="Add cargo wagon">+</button>
+                    </div>
+                    <div class="hud-controls">
+                        <button type="button" class="hud-icon-btn" id="btn-undo" aria-label="Undo" title="Undo">↶</button>
+                        <button type="button" class="hud-icon-btn" id="btn-delete" aria-label="Delete selected" title="Delete">⌫</button>
+                        <button type="button" class="hud-icon-btn" id="btn-clear" aria-label="Clear structure" title="Clear">✕</button>
+                        <button type="button" class="game-btn game-btn--compact" id="btn-test">Start</button>
+                    </div>
+                </div>
+
+                <div class="stage-hud__panel is-hidden" id="hud-sim">
+                    <div class="hud-stat hud-integrity">
+                        <span class="hud-stat__label">Integrity</span>
+                        <div class="hud-bar"><div class="hud-bar__fill" id="integrity-fill"></div></div>
+                        <span class="hud-stat__value" id="stat-integrity">100%</span>
+                    </div>
+                    <div class="hud-stats-row">
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Time</span>
+                            <span class="hud-stat__value" id="stat-time">0:00.0</span>
+                        </div>
+                        <div class="hud-stat">
+                            <span class="hud-stat__label">Peak Stress</span>
+                            <span class="hud-stat__value" id="stat-peak-stress">0%</span>
+                        </div>
+                    </div>
+                    <div class="hud-controls">
+                        <div class="hud-speed-group" role="group" aria-label="Simulation speed">
+                            <button type="button" class="hud-speed-btn is-active" data-speed="1">1×</button>
+                            <button type="button" class="hud-speed-btn" data-speed="2">2×</button>
+                        </div>
+                        <button type="button" class="hud-icon-btn" id="btn-pause" aria-label="Pause">⏸</button>
+                        <button type="button" class="game-btn game-btn--compact game-btn--secondary" id="btn-retry-build">Edit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

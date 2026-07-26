@@ -1,0 +1,72 @@
+/** SPAN — central tuning. Keep gameplay values here. */
+export const CONFIG = {
+  DEBUG: false,
+
+  /* View — sized to the playable span (short approach / short landing) */
+  WORLD_W: 1060,
+  WORLD_H: 620,
+
+  /* Build */
+  GRID: 24,
+  SNAP: 26,
+  MIN_BEAM: 32,
+  MAX_BEAM: 260,
+  MAX_NODES: 64,
+  MAX_BEAMS: 80,
+  MAX_BOXES: 24,
+  BOX_SIZE: 32,
+
+  /* Physics */
+  DT: 1 / 60,
+  MAX_FRAME_DT: 0.05,
+  SUBSTEPS: 3,
+  ITERATIONS: 10,
+  GRAVITY: 1400,
+  DAMPING: 0.995,
+  BEAM_STIFFNESS: 0.85,
+  BOX_STIFFNESS: 0.95,
+  BREAK_STRAIN: 0.12,
+  BREAK_HOLD: 0.2,
+  BEAM_RADIUS: 5,
+  COLLIDE_PUSH: 0.6,
+
+  /* Chariot */
+  WAGON_W: 48,
+  WAGON_H: 22,
+  WHEEL_R: 12,
+  WHEEL_BASE: 30,
+  WHEEL_DROP: 16,
+  WAGON_MASS: 110,
+  CARGO_MASS: 40,
+  MAX_CARGO: 6,
+  MOTOR: 720,
+  MAX_SPEED: 155,
+  SUSPENSION_K: 22000,
+  SUSPENSION_C: 520,
+  SUSPENSION_MAX: 10,
+  LANDING_BOUNCE: 0.38,
+  BREAK_FALL: 48,
+  FLOOR_SMASH_SPEED: 420,
+  START_DELAY: 0.4,
+  STUCK_SPEED: 10,
+  STUCK_TIME: 3.2,
+  FAIL_MARGIN: 40,
+  DEBRIS_COUNT: 10,
+
+  /* Visual */
+  COLOR_BG: '#0b0f14',
+  COLOR_CLIFF: '#1a2330',
+  COLOR_PLATFORM: '#243044',
+  COLOR_EDGE: '#2a3648',
+  COLOR_PRIMARY: '#3dffa8',
+  COLOR_DANGER: '#ff5c7a',
+  COLOR_WARNING: '#ffc14d',
+  COLOR_BEAM: '#c49a6c',
+  COLOR_BEAM_OUT: '#8a6840',
+  COLOR_BOX: '#6b5b4a',
+  COLOR_BOX_OUT: '#3f352c',
+  COLOR_NODE: '#eef2f8',
+  COLOR_WAGON: '#eef2f8',
+  COLOR_GRID: 'rgba(61,255,168,0.05)',
+  COLOR_GOAL: 'rgba(61,255,168,0.25)',
+};
