@@ -73,6 +73,14 @@ function startObserver() {
         },
         onMessage: (peerId, msg) => {
             if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'pong') {
+                engine.touchPlayer(peerId);
+                return;
+            }
+            if (msg.type === 'bye') {
+                engine.removePlayer(peerId);
+                return;
+            }
             if (msg.type === 'hello') {
                 const abandoned = engine.getAbandonedSlots();
                 if (abandoned.length > 0) {
@@ -412,7 +420,7 @@ function handlePlayerMessage(msg) {
             $('pl-victory-bar').hidden = false;
         }
     } else if (msg.type === 'hud') {
-        const w = WEAPONS[msg.weapon] || WEAPONS.snowball;
+        const w = WEAPONS[msg.weapon] || WEAPONS.pistol;
         $('ctrl-weapon').textContent = `${w.icon} ${w.name}`;
         $('ctrl-hp-fill').style.width = `${Math.max(0, (msg.hp / msg.maxHp) * 100)}%`;
         $('ctrl-shield-badge').hidden = msg.shield <= 0;
@@ -496,6 +504,10 @@ $('btn-obs-mute').addEventListener('click', toggleMute);
 $('btn-pause-mute').addEventListener('click', toggleMute);
 $('btn-obs-fullscreen').addEventListener('click', toggleFullscreen);
 $('btn-pause-fullscreen').addEventListener('click', toggleFullscreen);
+
+window.addEventListener('pagehide', () => {
+    playerNet?.send({ type: 'bye' });
+});
 
 // Auto-open Player Join if ?room=XXXX is in the URL (e.g. from QR code scan)
 const params = new URLSearchParams(window.location.search);

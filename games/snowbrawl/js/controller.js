@@ -58,6 +58,7 @@ export class PhoneController {
                 mx: Number(this.moveX.toFixed(3)),
                 my: Number(this.moveY.toFixed(3)),
                 aim: Number(this.aimAngle.toFixed(3)),
+                firing: this.aimTouchId !== null,
                 shoot: false
             });
         }, 33); // ~30Hz
@@ -83,6 +84,7 @@ export class PhoneController {
             mx: Number(this.moveX.toFixed(3)),
             my: Number(this.moveY.toFixed(3)),
             aim: Number(this.aimAngle.toFixed(3)),
+            firing: false,
             shoot: true
         });
     }

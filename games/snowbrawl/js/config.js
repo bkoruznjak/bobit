@@ -3,6 +3,10 @@ export const WORLD_HEIGHT = 900;
 
 export const PEER_PREFIX = 'bobit-snowbrawl-';
 
+export const HEARTBEAT_INTERVAL_MS = 100;
+export const DISCONNECT_TIMEOUT_MS = 1200;
+export const ABANDON_REMOVE_MS = 60000;
+
 export const GAME_MODES = [
     { id: '25', label: '25 Frags', target: 25 },
     { id: '50', label: '50 Frags', target: 50 },
@@ -31,17 +35,46 @@ export const PLAYER_CONFIG = {
 };
 
 export const WEAPONS = {
-    snowball: {
-        id: 'snowball',
-        name: 'Snowball',
-        icon: '❄',
+    pistol: {
+        id: 'pistol',
+        name: 'Pistol',
+        icon: '•',
         damage: 34,
-        speed: 620,
-        radius: 9,
-        cooldown: 0.36,
-        range: 720,
+        speed: 740,
+        radius: 11,
+        cooldown: 0.32,
+        range: 820,
         ammo: Infinity,
-        color: '#ffffff'
+        autoFire: false,
+        color: '#facc15'
+    },
+    machinegun: {
+        id: 'machinegun',
+        name: 'Machine Gun',
+        icon: '≡',
+        damage: 18,
+        speed: 840,
+        radius: 8,
+        cooldown: 0.11,
+        range: 860,
+        spread: 0.1,
+        ammo: Infinity,
+        autoFire: true,
+        color: '#fbbf24'
+    },
+    flamethrower: {
+        id: 'flamethrower',
+        name: 'Flamethrower',
+        icon: '♨',
+        damage: 14,
+        speed: 440,
+        radius: 16,
+        cooldown: 0.08,
+        range: 340,
+        spread: 0.24,
+        ammo: Infinity,
+        autoFire: true,
+        color: '#f97316'
     },
     bazooka: {
         id: 'bazooka',
@@ -54,23 +87,12 @@ export const WEAPONS = {
         cooldown: 0.85,
         range: 950,
         ammo: Infinity,
-        color: '#f97316'
-    },
-    bow: {
-        id: 'bow',
-        name: 'Icicle Bow',
-        icon: '➳',
-        damage: 55,
-        speed: 1020,
-        radius: 7,
-        cooldown: 0.42,
-        range: 1200,
-        ammo: Infinity,
-        color: '#38bdf8'
+        autoFire: false,
+        color: '#ef4444'
     }
 };
 
-export const PICKUP_TYPES = ['bazooka', 'bow', 'shield'];
+export const PICKUP_TYPES = ['bazooka', 'machinegun', 'flamethrower', 'shield'];
 
 export const PICKUP_CONFIG = {
     radius: 22,
@@ -87,13 +109,13 @@ export const FUNNY_HIT_WORDS = [
     'POW!',
     'BOING!',
     'OUCH!',
-    'SNOWED!'
+    'TOASTY!'
 ];
 
 export const FUNNY_KO_WORDS = [
     'FROZEN SOLID!',
     'ICE COLD!',
-    'SNOWMANIZED!',
+    'MELTED!',
     'CHILL OUT!',
     'WIPED OUT!'
 ];

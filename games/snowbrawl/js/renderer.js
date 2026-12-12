@@ -192,8 +192,9 @@ export class ArenaRenderer {
             ctx.translate(pk.x, pk.y + bob);
 
             const glowColor =
-                pk.type === 'bazooka' ? 'rgba(249, 115, 22, 0.32)' :
-                pk.type === 'bow' ? 'rgba(56, 189, 248, 0.32)' :
+                pk.type === 'bazooka' ? 'rgba(239, 68, 68, 0.34)' :
+                pk.type === 'machinegun' ? 'rgba(250, 204, 21, 0.34)' :
+                pk.type === 'flamethrower' ? 'rgba(249, 115, 22, 0.36)' :
                 'rgba(34, 211, 238, 0.35)';
 
             ctx.fillStyle = glowColor;
@@ -213,8 +214,9 @@ export class ArenaRenderer {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle =
-                pk.type === 'bazooka' ? '#fb923c' :
-                pk.type === 'bow' ? '#7dd3fc' :
+                pk.type === 'bazooka' ? '#f87171' :
+                pk.type === 'machinegun' ? '#facc15' :
+                pk.type === 'flamethrower' ? '#fb923c' :
                 '#22d3ee';
             const icon = pk.type === 'shield' ? '⛨' : WEAPONS[pk.type].icon;
             ctx.fillText(icon, 0, 1);
@@ -325,22 +327,26 @@ export class ArenaRenderer {
             if (p.weapon === 'bazooka') {
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(6, -6, 28, 12);
-                ctx.fillStyle = '#f97316';
+                ctx.fillStyle = '#ef4444';
                 ctx.fillRect(28, -7, 8, 14);
-            } else if (p.weapon === 'bow') {
-                ctx.strokeStyle = '#0284c7';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.arc(14, 0, 14, -Math.PI * 0.42, Math.PI * 0.42);
-                ctx.stroke();
+            } else if (p.weapon === 'machinegun') {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(8, -5, 26, 10);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(14, -7, 8, 4);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(32, -3, 7, 6);
+            } else if (p.weapon === 'flamethrower') {
+                ctx.fillStyle = '#7c2d12';
+                ctx.fillRect(8, -6, 22, 12);
+                ctx.fillStyle = '#f97316';
+                ctx.fillRect(28, -5, 10, 10);
             } else {
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = '#94a3b8';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(PLAYER_CONFIG.radius + 3, 6, 7, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
+                // Basic Pistol
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(12, 2, 18, 7);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(26, 3, 5, 5);
             }
 
             // Parka torso
@@ -365,8 +371,8 @@ export class ArenaRenderer {
             ctx.fill();
             ctx.restore();
 
-            // Name tag & HP bar above head
-            ctx.globalAlpha = 1;
+            // Name tag & HP bar above head (keep faded if disconnected)
+            ctx.globalAlpha = p.connected ? 1 : 0.45;
             const barW = 48;
             const barH = 6;
             const barY = -PLAYER_CONFIG.radius - 16;
@@ -392,7 +398,7 @@ export class ArenaRenderer {
             ctx.rotate(pr.angle);
 
             if (pr.weaponId === 'bazooka') {
-                ctx.fillStyle = '#f97316';
+                ctx.fillStyle = '#ef4444';
                 ctx.beginPath();
                 ctx.ellipse(0, 0, 16, 9, 0, 0, Math.PI * 2);
                 ctx.fill();
@@ -400,28 +406,40 @@ export class ArenaRenderer {
                 ctx.beginPath();
                 ctx.arc(-10, 0, 6, 0, Math.PI * 2);
                 ctx.fill();
-            } else if (pr.weaponId === 'bow') {
-                ctx.strokeStyle = '#0284c7';
-                ctx.lineWidth = 4;
+            } else if (pr.weaponId === 'flamethrower') {
+                const progress = pr.traveled / pr.maxRange;
+                const r = pr.radius * (0.75 + progress * 0.9);
+                ctx.globalAlpha = Math.max(0.2, 1 - progress * 0.75);
+                ctx.fillStyle = '#f97316';
                 ctx.beginPath();
-                ctx.moveTo(-16, 0);
-                ctx.lineTo(14, 0);
-                ctx.stroke();
-                ctx.fillStyle = '#e0f2fe';
-                ctx.beginPath();
-                ctx.moveTo(18, 0);
-                ctx.lineTo(8, -5);
-                ctx.lineTo(8, 5);
-                ctx.closePath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            } else if (pr.weaponId === 'machinegun') {
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 11, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
             } else {
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = pr.color;
+                // Bigger, bold Pistol bullet
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#0f172a';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
                 ctx.arc(0, 0, pr.radius, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(2, -2, pr.radius * 0.35, 0, Math.PI * 2);
+                ctx.fill();
             }
 
             ctx.restore();

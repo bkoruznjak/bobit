@@ -1,6 +1,8 @@
 import {
     WORLD_WIDTH,
     WORLD_HEIGHT,
+    DISCONNECT_TIMEOUT_MS,
+    ABANDON_REMOVE_MS,
     PLAYER_COLORS,
     PLAYER_CONFIG,
     WEAPONS,
@@ -94,6 +96,8 @@ export class GameEngine {
             name: (name || 'Player').slice(0, 16),
             color,
             connected: true,
+            lastSeen: performance.now(),
+            disconnectedAt: null,
             ready: false,
             x: spawn.x,
             y: spawn.y,
@@ -102,9 +106,10 @@ export class GameEngine {
             aimAngle: Math.atan2(WORLD_HEIGHT / 2 - spawn.y, WORLD_WIDTH / 2 - spawn.x),
             inputMoveX: 0,
             inputMoveY: 0,
+            isFiring: false,
             hp: PLAYER_CONFIG.maxHp,
             shield: 0,
-            weapon: 'snowball',
+            weapon: 'pistol',
             ammo: Infinity,
             cooldown: 0,
             alive: true,
@@ -124,19 +129,30 @@ export class GameEngine {
         return player;
     }
 
+    touchPlayer(peerId) {
+        const p = this.players.get(peerId);
+        if (p && p.connected) {
+            p.lastSeen = performance.now();
+        }
+    }
+
     removePlayer(peerId) {
         const p = this.players.get(peerId);
         if (!p) return;
 
         if (this.phase === 'lobby') {
             this.players.delete(peerId);
-        } else {
+        } else if (p.connected) {
             // Keep slot as abandoned so player can reconnect and resume
             p.connected = false;
+            p.disconnectedAt = performance.now();
             p.inputMoveX = 0;
             p.inputMoveY = 0;
+            p.isFiring = false;
             p.vx = 0;
             p.vy = 0;
+        } else {
+            return;
         }
 
         const connectedPlayers = [...this.players.values()].filter(pl => pl.connected);
@@ -183,6 +199,9 @@ export class GameEngine {
         this.players.delete(oldId);
         p.id = newPeerId;
         p.connected = true;
+        p.lastSeen = performance.now();
+        p.disconnectedAt = null;
+        p.isFiring = false;
         p.invulnTimer = PLAYER_CONFIG.spawnInvuln;
         this.players.set(newPeerId, p);
         this.onStateChange?.('roster');
@@ -238,8 +257,9 @@ export class GameEngine {
             p.aimAngle = Math.atan2(WORLD_HEIGHT / 2 - spawn.y, WORLD_WIDTH / 2 - spawn.x);
             p.hp = PLAYER_CONFIG.maxHp;
             p.shield = 0;
-            p.weapon = 'snowball';
+            p.weapon = 'pistol';
             p.ammo = Infinity;
+            p.isFiring = false;
             p.cooldown = 0;
             p.alive = true;
             p.respawnTimer = 0;
@@ -299,7 +319,8 @@ export class GameEngine {
 
     handleInput(peerId, msg) {
         const p = this.players.get(peerId);
-        if (!p) return;
+        if (!p || !p.connected) return;
+        p.lastSeen = performance.now();
 
         if (typeof msg.mx === 'number' && typeof msg.my === 'number') {
             const len = Math.hypot(msg.mx, msg.my);
@@ -316,20 +337,26 @@ export class GameEngine {
             p.aimAngle = msg.aim;
         }
 
+        if (typeof msg.firing === 'boolean') {
+            p.isFiring = msg.firing;
+        }
+
         if (msg.shoot && this.phase === 'playing') {
             this._tryFire(p);
         }
     }
 
     _tryFire(p) {
-        if (!p.alive || p.cooldown > 0) return;
+        if (!p.alive || !p.connected || p.cooldown > 0) return;
 
-        const w = WEAPONS[p.weapon] || WEAPONS.snowball;
+        const w = WEAPONS[p.weapon] || WEAPONS.pistol;
         p.cooldown = w.cooldown;
 
+        const spread = w.spread ? (Math.random() - 0.5) * w.spread : 0;
+        const shotAngle = p.aimAngle + spread;
         const muzzleDist = PLAYER_CONFIG.radius + w.radius + 4;
-        const sx = p.x + Math.cos(p.aimAngle) * muzzleDist;
-        const sy = p.y + Math.sin(p.aimAngle) * muzzleDist;
+        const sx = p.x + Math.cos(shotAngle) * muzzleDist;
+        const sy = p.y + Math.sin(shotAngle) * muzzleDist;
 
         this.projectiles.push({
             id: this.nextProjId++,
@@ -337,9 +364,9 @@ export class GameEngine {
             weaponId: w.id,
             x: sx,
             y: sy,
-            vx: Math.cos(p.aimAngle) * w.speed,
-            vy: Math.sin(p.aimAngle) * w.speed,
-            angle: p.aimAngle,
+            vx: Math.cos(shotAngle) * w.speed,
+            vy: Math.sin(shotAngle) * w.speed,
+            angle: shotAngle,
             radius: w.radius,
             damage: w.damage,
             splashRadius: w.splashRadius || 0,
@@ -349,15 +376,21 @@ export class GameEngine {
         });
 
         // Muzzle puff particles
-        this._spawnBurst(sx, sy, w.id === 'bazooka' ? '#fb923c' : '#e0f2fe', w.id === 'bazooka' ? 10 : 5, 110);
+        const puffColor =
+            w.id === 'bazooka' || w.id === 'flamethrower' ? '#fb923c' :
+            w.id === 'machinegun' || w.id === 'pistol' ? '#fef08a' :
+            '#e0f2fe';
+        this._spawnBurst(sx, sy, puffColor, w.id === 'bazooka' ? 10 : 4, 110);
 
         if (w.id === 'bazooka') {
             sound.playBazooka();
             this._addShake(0.12, 5);
-        } else if (w.id === 'bow') {
-            sound.playBow();
+        } else if (w.id === 'machinegun') {
+            sound.playMachineGun();
+        } else if (w.id === 'flamethrower') {
+            sound.playFlamethrower();
         } else {
-            sound.playThrow();
+            sound.playPistol();
         }
     }
 
@@ -411,6 +444,21 @@ export class GameEngine {
 
     update(dt) {
         this.elapsed += dt;
+
+        // Heartbeat timeout check & 60s abandoned player cleanup
+        const nowMs = performance.now();
+        let removedAny = false;
+        for (const p of [...this.players.values()]) {
+            if (p.connected && nowMs - p.lastSeen > DISCONNECT_TIMEOUT_MS) {
+                this.removePlayer(p.id);
+            } else if (!p.connected && p.disconnectedAt && nowMs - p.disconnectedAt > ABANDON_REMOVE_MS) {
+                this.players.delete(p.id);
+                removedAny = true;
+            }
+        }
+        if (removedAny) {
+            this.onStateChange?.('roster');
+        }
 
         // Ambient snow always falls
         for (const f of this.snowflakes) {
@@ -497,13 +545,20 @@ export class GameEngine {
                     p.y = spawn.y;
                     p.hp = PLAYER_CONFIG.maxHp;
                     p.shield = 0;
-                    p.weapon = 'snowball';
+                    p.weapon = 'pistol';
                     p.ammo = Infinity;
+                    p.isFiring = false;
                     p.alive = true;
                     p.invulnTimer = PLAYER_CONFIG.spawnInvuln;
                     this._spawnBurst(p.x, p.y, '#e0f2fe', 14, 140);
                 }
                 continue;
+            }
+
+            // Continuous auto-fire for Machine Gun & Flamethrower while holding aim
+            const activeWeapon = WEAPONS[p.weapon] || WEAPONS.pistol;
+            if (p.isFiring && activeWeapon.autoFire) {
+                this._tryFire(p);
             }
 
             // Movement
@@ -580,16 +635,16 @@ export class GameEngine {
                     life: 0.28,
                     maxLife: 0.28
                 });
-            } else if (pr.weaponId === 'bow' && Math.random() < 0.65) {
+            } else if (pr.weaponId === 'flamethrower' && Math.random() < 0.85) {
                 this.particles.push({
-                    x: pr.x,
-                    y: pr.y,
-                    vx: (Math.random() - 0.5) * 20,
-                    vy: (Math.random() - 0.5) * 20,
-                    r: 2.5,
-                    color: '#7dd3fc',
-                    life: 0.22,
-                    maxLife: 0.22
+                    x: pr.x + (Math.random() - 0.5) * 10,
+                    y: pr.y + (Math.random() - 0.5) * 10,
+                    vx: (Math.random() - 0.5) * 50,
+                    vy: (Math.random() - 0.5) * 50,
+                    r: 5 + Math.random() * 6,
+                    color: Math.random() < 0.5 ? '#f97316' : '#facc15',
+                    life: 0.2,
+                    maxLife: 0.2
                 });
             }
 

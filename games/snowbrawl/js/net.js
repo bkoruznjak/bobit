@@ -1,4 +1,4 @@
-import { PEER_PREFIX } from './config.js';
+import { PEER_PREFIX, HEARTBEAT_INTERVAL_MS } from './config.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -16,6 +16,7 @@ export class ObserverNetwork {
         this.peer = null;
         this.roomCode = '';
         this.connections = new Map(); // peerId -> DataConnection
+        this.pingTimer = null;
     }
 
     start(preferredCode = null) {
@@ -30,6 +31,24 @@ export class ObserverNetwork {
         this.peer = new window.Peer(peerId, { debug: 1 });
 
         this.peer.on('open', () => {
+            if (!this.pingTimer) {
+                this.pingTimer = setInterval(() => {
+                    const now = Date.now();
+                    for (const [pid, conn] of this.connections.entries()) {
+                        if (conn && conn.open) {
+                            try {
+                                conn.send({ type: 'ping', t: now });
+                            } catch {
+                                this.connections.delete(pid);
+                                this.callbacks.onPlayerDisconnected?.(pid);
+                            }
+                        } else {
+                            this.connections.delete(pid);
+                            this.callbacks.onPlayerDisconnected?.(pid);
+                        }
+                    }
+                }, HEARTBEAT_INTERVAL_MS);
+            }
             this.callbacks.onReady?.(this.roomCode);
         });
 
@@ -81,6 +100,10 @@ export class ObserverNetwork {
     }
 
     destroy() {
+        if (this.pingTimer) {
+            clearInterval(this.pingTimer);
+            this.pingTimer = null;
+        }
         for (const conn of this.connections.values()) {
             conn.close();
         }
@@ -122,6 +145,10 @@ export class PlayerNetwork {
             });
 
             this.conn.on('data', (data) => {
+                if (data && data.type === 'ping') {
+                    this.send({ type: 'pong', t: data.t });
+                    return;
+                }
                 this.callbacks.onMessage?.(data);
             });
 
