@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snowbrawl — TV + Phone Party Game</title>
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="stylesheet" href="game.css">
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- 1) ROLE SELECTION SCREEN -->
+    <section id="screen-role" class="screen screen--center">
+        <div class="card card--role">
+            <p class="eyebrow">❄️ Couch Multiplayer Action</p>
+            <h1>SNOWBRAWL</h1>
+            <p class="subtitle">Open Observer on your TV, then connect phones as controllers.</p>
+            <div class="role-grid">
+                <button id="btn-role-observer" class="btn btn--observer" type="button">
+                    <span class="role-icon">📺</span>
+                    <span class="role-title">1. Observer (TV)</span>
+                    <span class="role-desc">Display the 16:9 snow arena &amp; room QR code</span>
+                </button>
+                <button id="btn-role-player" class="btn btn--player" type="button">
+                    <span class="role-icon">📱</span>
+                    <span class="role-title">2. Player (Phone)</span>
+                    <span class="role-desc">Turn your phone into a Touch or Gyro controller</span>
+                </button>
+            </div>
+            <a class="back-link" href="../../games.html">← Back to Games</a>
+        </div>
+    </section>
+
+    <!-- 2) TV OBSERVER SCREEN (SCALABLE 16:9) -->
+    <section id="screen-observer" class="screen screen--observer" hidden>
+        <div class="stage-16-9">
+            <canvas id="arena-canvas"></canvas>
+
+            <div id="obs-top-controls" class="obs-top-controls">
+                <button id="btn-obs-mute" class="chip-btn" type="button">🔊 Sound</button>
+                <button id="btn-obs-fullscreen" class="chip-btn" type="button">⛶ Fullscreen</button>
+            </div>
+
+            <!-- Lobby Overlay on TV -->
+            <div id="obs-lobby-overlay" class="obs-overlay">
+                <div class="obs-lobby-card">
+                    <div class="obs-lobby-left">
+                        <p class="eyebrow">❄️ Join on your phone</p>
+                        <h2>SNOWBRAWL</h2>
+                        <div class="room-code-box">
+                            <span class="room-label">ROOM CODE</span>
+                            <span id="obs-room-code" class="room-code">----</span>
+                        </div>
+                        <div id="obs-qr" class="qr-box"></div>
+                        <p id="obs-join-url" class="join-url"></p>
+                    </div>
+                    <div class="obs-lobby-right">
+                        <div class="lobby-header-row">
+                            <h3>Players</h3>
+                            <span id="obs-mode-badge" class="mode-badge">Mode: 50 Frags</span>
+                        </div>
+                        <ul id="obs-player-list" class="player-list"></ul>
+                        <p id="obs-status" class="obs-status">Waiting for players...</p>
+                        <div class="weapon-legend">
+                            <span>✪ Bazooka</span>
+                            <span>➳ Icicle Bow</span>
+                            <span>⛨ Ice Shield</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pause Overlay on TV (transparent glass with Scoreboard, Sound, Fullscreen) -->
+            <div id="obs-pause-overlay" class="obs-overlay obs-overlay--glass" hidden>
+                <div class="obs-pause-card">
+                    <p class="eyebrow">⏸ Game Paused</p>
+                    <h2 id="obs-paused-by">Paused</h2>
+                    <span id="obs-pause-mode" class="mode-badge">Mode: 50 Frags</span>
+                    <ul id="obs-pause-scores" class="player-list"></ul>
+                    <div class="pause-tv-actions">
+                        <button id="btn-pause-mute" class="chip-btn" type="button">🔊 Sound</button>
+                        <button id="btn-pause-fullscreen" class="chip-btn" type="button">⛶ Fullscreen</button>
+                    </div>
+                    <p class="obs-status">Any player can tap Resume on their phone.</p>
+                </div>
+            </div>
+
+            <!-- Victory Overlay on TV -->
+            <div id="obs-victory-overlay" class="obs-overlay" hidden>
+                <div class="obs-victory-card">
+                    <p class="eyebrow">🏆 Match Complete</p>
+                    <h2 id="obs-winner-name">Winner!</h2>
+                    <ul id="obs-final-scores" class="player-list"></ul>
+                    <p class="obs-status">Host player can tap "Play Again" on their phone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3) PLAYER JOIN SCREEN -->
+    <section id="screen-player-join" class="screen screen--center" hidden>
+        <div class="card card--join">
+            <p class="eyebrow">📱 Phone Controller</p>
+            <h2>Join Snowbrawl</h2>
+            <label class="field">
+                <span>Room Code (from TV)</span>
+                <input id="input-room-code" type="text" maxlength="6" placeholder="e.g. A7K2" autocomplete="off" autocapitalize="characters">
+            </label>
+            <label class="field">
+                <span>Your Name</span>
+                <input id="input-player-name" type="text" maxlength="16" placeholder="e.g. Frosty" autocomplete="off">
+            </label>
+            <p id="join-error" class="error-text"></p>
+            <button id="btn-connect" class="btn btn--primary btn--full" type="button">Connect to TV</button>
+            <div id="reclaim-box" class="host-box" style="margin-top:14px;" hidden>
+                <p class="host-title">Abandoned Players in Room — Tap to Rejoin</p>
+                <div id="reclaim-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <button id="btn-join-fresh" class="btn btn--ghost btn--full" type="button">Join as New Player</button>
+            </div>
+            <button id="btn-back-role" class="btn btn--ghost btn--full" type="button">Back</button>
+        </div>
+    </section>
+
+    <!-- 4) PLAYER LOBBY SCREEN -->
+    <section id="screen-player-lobby" class="screen screen--center" hidden>
+        <div class="card card--join">
+            <div class="my-badge">
+                <span id="pl-color-dot" class="swatch swatch--lg"></span>
+                <h2 id="pl-name-label">Player</h2>
+            </div>
+
+            <div id="pl-host-controls" class="host-box" hidden>
+                <p class="host-title">👑 You are Host — Pick Game Mode</p>
+                <div class="mode-grid">
+                    <button class="mode-btn" data-mode="25" type="button">25 Frags</button>
+                    <button class="mode-btn active" data-mode="50" type="button">50 Frags</button>
+                    <button class="mode-btn" data-mode="100" type="button">100 Frags</button>
+                    <button class="mode-btn" data-mode="unlimited" type="button">∞ Endless</button>
+                </div>
+            </div>
+
+            <p id="pl-mode-readonly" class="mode-readonly">Game Mode: 50 Frags</p>
+
+            <button id="btn-ready" class="btn btn--ready btn--full" type="button">PRESS READY</button>
+            <p class="hint-text">Game starts automatically when 2+ players are ready.</p>
+        </div>
+    </section>
+
+    <!-- 5) PHONE CONTROLLER SCREEN -->
+    <section id="screen-player-controller" class="screen screen--controller" hidden>
+        <div class="ctrl-topbar">
+            <div class="ctrl-identity">
+                <span id="ctrl-color-dot" class="swatch"></span>
+                <span id="ctrl-name" class="ctrl-name">Player</span>
+                <span id="ctrl-shield-badge" class="shield-pill" hidden>🛡️</span>
+            </div>
+            <div class="ctrl-hp-wrap">
+                <div id="ctrl-hp-fill" class="ctrl-hp-fill"></div>
+            </div>
+            <div class="ctrl-stats">
+                <span id="ctrl-weapon">❄ Snowball</span>
+                <span id="ctrl-frags">Frags: 0</span>
+            </div>
+            <div class="ctrl-actions">
+                <button id="btn-ctrl-pause" class="chip-btn" type="button">⏸ Pause</button>
+                <button id="btn-toggle-gyro" class="chip-btn" type="button">Mode: Touch</button>
+                <button id="btn-recal-gyro" class="chip-btn" type="button" hidden>Recenter</button>
+            </div>
+        </div>
+
+        <div id="pl-pause-bar" class="pause-bar" hidden>
+            <span id="pl-pause-text">⏸ Game Paused</span>
+            <button id="btn-resume-banner" class="btn btn--primary" type="button">▶ Resume</button>
+        </div>
+
+        <div id="pl-victory-bar" class="victory-bar" hidden>
+            <span id="pl-victory-text">🏆 Winner!</span>
+            <button id="btn-play-again" class="btn btn--primary" type="button">Play Again</button>
+        </div>
+
+        <div class="ctrl-pads">
+            <div id="ctrl-move-zone" class="pad-zone">
+                <div class="pad-ring">
+                    <div id="ctrl-joy-knob" class="pad-knob pad-knob--move"></div>
+                </div>
+                <span id="ctrl-joy-hint" class="pad-hint">Drag to move</span>
+            </div>
+
+            <div id="ctrl-aim-zone" class="pad-zone">
+                <div class="pad-ring pad-ring--aim">
+                    <div id="ctrl-aim-knob" class="pad-knob pad-knob--aim">❄️</div>
+                </div>
+                <span class="pad-hint">Hold &amp; drag to aim • Release / tap to shoot</span>
+            </div>
+        </div>
+    </section>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
