@@ -1,4 +1,4 @@
-import { GAME_MODES, WEAPONS } from './config.js';
+import { GAME_MODES, MAPS, WEAPONS } from './config.js';
 import { sound } from './audio.js';
 import { ObserverNetwork, PlayerNetwork } from './net.js';
 import { GameEngine } from './engine.js';
@@ -127,6 +127,8 @@ function startObserver() {
                 engine.setPlayerReady(peerId, msg.ready);
             } else if (msg.type === 'set_mode') {
                 engine.setGameMode(peerId, msg.modeId);
+            } else if (msg.type === 'set_map') {
+                engine.setMap(peerId, msg.mapId);
             } else if (msg.type === 'play_again') {
                 engine.returnToLobby(peerId);
             } else if (msg.type === 'toggle_pause') {
@@ -188,9 +190,10 @@ function updateObserverOverlays() {
     // Hide top-corner sound/fullscreen during active play so corners stay completely clear
     topControls.hidden = snap.phase === 'playing' || snap.phase === 'countdown';
 
-    // Mode label
+    // Mode & Map label
     const modeObj = GAME_MODES.find(m => m.id === snap.modeId) || GAME_MODES[1];
-    $('obs-mode-badge').textContent = `Mode: ${modeObj.label}`;
+    const mapObj = MAPS.find(m => m.id === snap.mapId) || MAPS[0];
+    $('obs-mode-badge').textContent = `${mapObj.label}  •  ${modeObj.label}`;
 
     // Pause overlay scoreboard
     if (snap.phase === 'paused') {
@@ -232,9 +235,9 @@ function updateObserverOverlays() {
 
     const readyCount = snap.players.filter(p => p.ready).length;
     $('obs-status').textContent =
-        snap.players.length < 2
-            ? 'Need at least 2 players to start'
-            : `${readyCount} / ${snap.players.length} players ready — match starts when all are ready!`;
+        snap.players.length === 0
+            ? 'Waiting for players to scan QR or enter room code...'
+            : `${readyCount} / ${snap.players.length} players ready — press Ready to jump in!`;
 
     // Victory overlay
     if (snap.phase === 'victory') {
@@ -354,11 +357,15 @@ function handlePlayerMessage(msg) {
         $('pl-mode-readonly').hidden = isHostPlayer;
 
         const modeObj = GAME_MODES.find(m => m.id === msg.modeId) || GAME_MODES[1];
-        $('pl-mode-readonly').textContent = `Game Mode: ${modeObj.label}`;
+        const mapObj = MAPS.find(m => m.id === msg.mapId) || MAPS[0];
+        $('pl-mode-readonly').textContent = `${mapObj.label}  •  ${modeObj.label}`;
 
-        // Highlight active mode button for host
-        document.querySelectorAll('.mode-btn').forEach(btn => {
+        // Highlight active mode & map buttons for host
+        document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.mode === msg.modeId);
+        });
+        document.querySelectorAll('.map-btn[data-map]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.map === msg.mapId);
         });
 
         const me = msg.players.find(p => p.id === myPlayerId);
@@ -465,10 +472,17 @@ $('btn-ready').addEventListener('click', () => {
     playerNet?.send({ type: 'ready', ready: myReady });
 });
 
-document.querySelectorAll('.mode-btn').forEach(btn => {
+document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
         if (!isHostPlayer) return;
         playerNet?.send({ type: 'set_mode', modeId: btn.dataset.mode });
+    });
+});
+
+document.querySelectorAll('.map-btn[data-map]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (!isHostPlayer) return;
+        playerNet?.send({ type: 'set_map', mapId: btn.dataset.map });
     });
 });
 

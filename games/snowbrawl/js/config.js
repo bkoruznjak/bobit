@@ -14,6 +14,12 @@ export const GAME_MODES = [
     { id: 'unlimited', label: 'Unlimited', target: Infinity }
 ];
 
+export const MAPS = [
+    { id: 'snow', label: '❄ Snow', name: 'Snow Arena' },
+    { id: 'desert', label: '☀ Desert Oasis', name: 'Desert Oasis' },
+    { id: 'mars', label: '✦ Red Mars', name: 'Red Mars' }
+];
+
 export const PLAYER_COLORS = [
     { name: 'Crimson', hex: '#ef4444', light: '#fca5a5', dark: '#991b1b' },
     { name: 'Cobalt', hex: '#3b82f6', light: '#93c5fd', dark: '#1e40af' },

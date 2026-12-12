@@ -19,7 +19,7 @@ export class ArenaRenderer {
             ctx.translate(dx, dy);
         }
 
-        this._drawSnowGround(ctx);
+        this._drawGround(ctx, engine.mapId);
         this._drawFootprints(ctx, engine.footprints);
         this._drawPickups(ctx, engine.pickups, engine.elapsed);
         this._drawObstacles(ctx, engine.obstacles);
@@ -27,7 +27,7 @@ export class ArenaRenderer {
         this._drawProjectiles(ctx, engine.projectiles);
         this._drawParticles(ctx, engine.particles);
         this._drawFloatingTexts(ctx, engine.floatingTexts);
-        this._drawSnowflakes(ctx, engine.snowflakes);
+        this._drawAmbientParticles(ctx, engine.snowflakes, engine.mapId);
 
         ctx.restore();
 
@@ -41,35 +41,86 @@ export class ArenaRenderer {
         }
     }
 
-    _drawSnowGround(ctx) {
+    _drawGround(ctx, mapId = 'snow') {
         const grad = ctx.createRadialGradient(
             WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5, 120,
             WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5, WORLD_WIDTH * 0.65
         );
-        grad.addColorStop(0, '#f0f9ff');
-        grad.addColorStop(0.65, '#e0f2fe');
-        grad.addColorStop(1, '#bae6fd');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-        // Soft snowdrifts & subtle arena border
-        ctx.strokeStyle = 'rgba(14, 116, 144, 0.16)';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(10, 10, WORLD_WIDTH - 20, WORLD_HEIGHT - 20);
+        if (mapId === 'desert') {
+            grad.addColorStop(0, '#fef3c7');
+            grad.addColorStop(0.65, '#fde68a');
+            grad.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-        // Subtle center snowflake emblem
-        ctx.save();
-        ctx.translate(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.lineWidth = 4;
-        for (let i = 0; i < 6; i++) {
-            ctx.rotate(Math.PI / 3);
+            ctx.strokeStyle = 'rgba(180, 83, 9, 0.22)';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(10, 10, WORLD_WIDTH - 20, WORLD_HEIGHT - 20);
+
+            // Subtle desert sun/dune rings in center
+            ctx.save();
+            ctx.translate(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+            ctx.strokeStyle = 'rgba(217, 119, 6, 0.16)';
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(0, -110);
-            ctx.lineTo(0, 110);
+            ctx.arc(0, 0, 110, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 180, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        } else if (mapId === 'mars') {
+            grad.addColorStop(0, '#c2410c');
+            grad.addColorStop(0.6, '#9a3412');
+            grad.addColorStop(1, '#431407');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+            ctx.strokeStyle = 'rgba(251, 146, 60, 0.28)';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(10, 10, WORLD_WIDTH - 20, WORLD_HEIGHT - 20);
+
+            // Subtle Martian landing pad reticle in center
+            ctx.save();
+            ctx.translate(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+            ctx.strokeStyle = 'rgba(253, 186, 116, 0.18)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 120, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-150, 0);
+            ctx.lineTo(150, 0);
+            ctx.moveTo(0, -150);
+            ctx.lineTo(0, 150);
+            ctx.stroke();
+            ctx.restore();
+        } else {
+            grad.addColorStop(0, '#f0f9ff');
+            grad.addColorStop(0.65, '#e0f2fe');
+            grad.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+            ctx.strokeStyle = 'rgba(14, 116, 144, 0.16)';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(10, 10, WORLD_WIDTH - 20, WORLD_HEIGHT - 20);
+
+            // Subtle center snowflake emblem
+            ctx.save();
+            ctx.translate(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.lineWidth = 4;
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(0, -110);
+                ctx.lineTo(0, 110);
+                ctx.stroke();
+            }
+            ctx.restore();
         }
-        ctx.restore();
     }
 
     _drawFootprints(ctx, footprints) {
@@ -160,6 +211,112 @@ export class ArenaRenderer {
                 ctx.lineTo(ob.radius * 0.85, 0);
                 ctx.lineTo(ob.radius * 0.35, 3);
                 ctx.closePath();
+                ctx.fill();
+            } else if (ob.type === 'palm') {
+                // Desert Palm Tree (starburst fronds + trunk)
+                ctx.fillStyle = '#15803d';
+                for (let i = 0; i < 6; i++) {
+                    const a = i * (Math.PI / 3) + ob.seed * 6;
+                    ctx.save();
+                    ctx.rotate(a);
+                    ctx.beginPath();
+                    ctx.ellipse(ob.radius * 0.48, 0, ob.radius * 0.55, ob.radius * 0.22, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.28, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'sandrock') {
+                // Sandstone boulder
+                ctx.fillStyle = '#b45309';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(-ob.radius * 0.15, -ob.radius * 0.15, ob.radius * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fcd34d';
+                ctx.beginPath();
+                ctx.arc(-ob.radius * 0.2, -ob.radius * 0.2, ob.radius * 0.35, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'cactus') {
+                // Top-down cactus
+                ctx.fillStyle = '#166534';
+                ctx.strokeStyle = '#14532d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.82, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'oasis') {
+                // Desert Oasis water pool
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#06b6d4';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.84, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#67e8f9';
+                ctx.beginPath();
+                ctx.arc(-ob.radius * 0.18, -ob.radius * 0.18, ob.radius * 0.42, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'marsrock') {
+                // Rusty Martian boulder
+                ctx.fillStyle = '#7c2d12';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#9a3412';
+                ctx.beginPath();
+                ctx.arc(-ob.radius * 0.15, -ob.radius * 0.15, ob.radius * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'dome') {
+                // Space habitat dome
+                ctx.fillStyle = '#cbd5e1';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+                ctx.beginPath();
+                ctx.arc(-ob.radius * 0.14, -ob.radius * 0.14, ob.radius * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'crater') {
+                // Deep Mars crater
+                ctx.fillStyle = '#7c2d12';
+                ctx.strokeStyle = '#ea580c';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#431407';
+                ctx.beginPath();
+                ctx.arc(4, 4, ob.radius * 0.65, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (ob.type === 'crystal') {
+                // Glowing alien space crystal
+                ctx.fillStyle = '#7e22ce';
+                ctx.strokeStyle = '#e879f9';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#f0abfc';
+                ctx.beginPath();
+                ctx.arc(0, 0, ob.radius * 0.4, 0, Math.PI * 2);
                 ctx.fill();
             } else {
                 // Igloo / snow fort
@@ -474,8 +631,11 @@ export class ArenaRenderer {
         }
     }
 
-    _drawSnowflakes(ctx, flakes) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    _drawAmbientParticles(ctx, flakes, mapId = 'snow') {
+        ctx.fillStyle =
+            mapId === 'desert' ? 'rgba(254, 243, 199, 0.55)' :
+            mapId === 'mars' ? 'rgba(253, 186, 116, 0.55)' :
+            'rgba(255, 255, 255, 0.78)';
         for (const f of flakes) {
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);

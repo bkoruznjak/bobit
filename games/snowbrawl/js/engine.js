@@ -9,6 +9,7 @@ import {
     PICKUP_TYPES,
     PICKUP_CONFIG,
     GAME_MODES,
+    MAPS,
     FUNNY_HIT_WORDS,
     FUNNY_KO_WORDS
 } from './config.js';
@@ -20,6 +21,7 @@ export class GameEngine {
         this.onStateChange = onStateChange;
         this.phase = 'lobby'; // 'lobby' | 'countdown' | 'playing' | 'paused' | 'victory'
         this.modeId = '50';
+        this.mapId = 'snow';
         this.targetFrags = 50;
         this.countdown = 0;
         this.lastCountdownInt = 0;
@@ -78,7 +80,7 @@ export class GameEngine {
         const isFirst = this.players.size === 0;
         if (isFirst) {
             // New session starts! Fresh random obstacles
-            this.obstacles = generateSessionMap();
+            this.obstacles = generateSessionMap(this.mapId);
             this.hostPeerId = peerId;
             this.phase = 'lobby';
             this.winnerId = null;
@@ -217,6 +219,15 @@ export class GameEngine {
         this.onStateChange?.('roster');
     }
 
+    setMap(peerId, mapId) {
+        if (peerId !== this.hostPeerId) return;
+        const found = MAPS.find(m => m.id === mapId);
+        if (!found) return;
+        this.mapId = found.id;
+        this.obstacles = generateSessionMap(this.mapId);
+        this.onStateChange?.('roster');
+    }
+
     setPlayerReady(peerId, ready) {
         const p = this.players.get(peerId);
         if (!p || this.phase !== 'lobby') return;
@@ -227,7 +238,7 @@ export class GameEngine {
 
     _checkAutoStart() {
         if (this.phase !== 'lobby') return;
-        if (this.players.size < 2) return;
+        if (this.players.size < 1) return;
         const allReady = [...this.players.values()].every(p => p.ready);
         if (allReady) {
             this.startMatch();
@@ -802,6 +813,7 @@ export class GameEngine {
         return {
             phase: this.phase,
             modeId: this.modeId,
+            mapId: this.mapId,
             targetFrags: Number.isFinite(this.targetFrags) ? this.targetFrags : null,
             hostPeerId: this.hostPeerId,
             winnerId: this.winnerId,

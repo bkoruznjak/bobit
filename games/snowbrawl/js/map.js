@@ -1,8 +1,13 @@
 import { WORLD_WIDTH, WORLD_HEIGHT } from './config.js';
 
-const OBSTACLE_TYPES = ['pine', 'boulder', 'snowman', 'igloo'];
+const MAP_OBSTACLE_TYPES = {
+    snow: ['pine', 'boulder', 'snowman', 'igloo'],
+    desert: ['palm', 'sandrock', 'cactus', 'oasis'],
+    mars: ['marsrock', 'dome', 'crater', 'crystal']
+};
 
-export function generateSessionMap() {
+export function generateSessionMap(mapId = 'snow') {
+    const types = MAP_OBSTACLE_TYPES[mapId] || MAP_OBSTACLE_TYPES.snow;
     const obstacles = [];
     const marginX = 190;
     const marginY = 150;
@@ -11,12 +16,12 @@ export function generateSessionMap() {
     let attempts = 0;
     while (obstacles.length < count && attempts < 400) {
         attempts++;
-        const type = OBSTACLE_TYPES[Math.floor(Math.random() * OBSTACLE_TYPES.length)];
+        const type = types[Math.floor(Math.random() * types.length)];
         const radius =
-            type === 'igloo' ? 46 + Math.random() * 10 :
-            type === 'boulder' ? 34 + Math.random() * 14 :
-            type === 'pine' ? 32 + Math.random() * 10 :
-            28 + Math.random() * 6; // snowman
+            (type === 'igloo' || type === 'oasis' || type === 'dome') ? 46 + Math.random() * 10 :
+            (type === 'boulder' || type === 'sandrock' || type === 'marsrock' || type === 'crater') ? 34 + Math.random() * 14 :
+            (type === 'pine' || type === 'palm') ? 32 + Math.random() * 10 :
+            26 + Math.random() * 6; // snowman, cactus, crystal
 
         const x = marginX + Math.random() * (WORLD_WIDTH - marginX * 2);
         const y = marginY + Math.random() * (WORLD_HEIGHT - marginY * 2);
