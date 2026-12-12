@@ -1,9 +1,9 @@
-import { GAME_VERSION, GAME_MODES, MAPS, WEAPONS } from './config.js';
-import { sound } from './audio.js';
-import { ObserverNetwork, PlayerNetwork } from './net.js';
-import { GameEngine } from './engine.js';
-import { ArenaRenderer } from './renderer.js';
-import { PhoneController } from './controller.js';
+import { GAME_VERSION, GAME_MODES, MAPS, WEAPONS } from './config.js?v=1.0.5';
+import { sound } from './audio.js?v=1.0.5';
+import { ObserverNetwork, PlayerNetwork } from './net.js?v=1.0.5';
+import { GameEngine } from './engine.js?v=1.0.5';
+import { ArenaRenderer } from './renderer.js?v=1.0.5';
+import { PhoneController } from './controller.js?v=1.0.5';
 
 const $ = (id) => document.getElementById(id);
 
