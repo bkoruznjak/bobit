@@ -50,15 +50,25 @@ function startObserver() {
     observerNet = new ObserverNetwork({
         onReady: (roomCode) => {
             $('obs-room-code').textContent = roomCode;
+            $('obs-pause-room-code').textContent = roomCode;
             const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
             $('obs-join-url').textContent = joinUrl;
             const qrContainer = $('obs-qr');
+            const pauseQr = $('obs-pause-qr');
             qrContainer.innerHTML = '';
+            pauseQr.innerHTML = '';
             if (typeof window.QRCode !== 'undefined') {
                 new window.QRCode(qrContainer, {
                     text: joinUrl,
                     width: 156,
                     height: 156,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff'
+                });
+                new window.QRCode(pauseQr, {
+                    text: joinUrl,
+                    width: 136,
+                    height: 136,
                     colorDark: '#0f172a',
                     colorLight: '#ffffff'
                 });
@@ -78,7 +88,7 @@ function startObserver() {
                 return;
             }
             engine.touchPlayer(peerId);
-            if (msg.type === 'pong') {
+            if (msg.type === 'hb' || msg.type === 'pong') {
                 return;
             }
             if (msg.type === 'hello') {

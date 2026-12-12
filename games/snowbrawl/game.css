@@ -258,6 +258,32 @@ h2 {
     background: rgba(15, 23, 42, 0.48);
 }
 
+.obs-pause-card--wide {
+    max-width: 720px;
+    display: grid;
+    grid-template-columns: 1.4fr 0.9fr;
+    gap: 24px;
+    align-items: center;
+    text-align: center;
+}
+
+.pause-left, .pause-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.pause-right {
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    padding-left: 20px;
+}
+
+.room-code--sm {
+    font-size: 1.5rem;
+    letter-spacing: 0.16em;
+}
+
 .pause-tv-actions {
     display: flex;
     gap: 10px;

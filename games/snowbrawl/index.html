@@ -14,7 +14,7 @@
     <!-- 1) ROLE SELECTION SCREEN -->
     <section id="screen-role" class="screen screen--center">
         <div class="card card--role">
-            <p class="eyebrow">❄️ Couch Multiplayer Action (<span data-version>v1.0.3</span>)</p>
+            <p class="eyebrow">❄️ Couch Multiplayer Action (<span data-version>v1.0.4</span>)</p>
             <h1>SNOWBRAWL</h1>
             <p class="subtitle">Open Observer on your TV, then connect phones as controllers.</p>
             <div class="role-grid">
@@ -47,7 +47,7 @@
             <div id="obs-lobby-overlay" class="obs-overlay">
                 <div class="obs-lobby-card">
                     <div class="obs-lobby-left">
-                        <p class="eyebrow">❄️ Join on your phone (<span data-version>v1.0.3</span>)</p>
+                        <p class="eyebrow">❄️ Join on your phone (<span data-version>v1.0.4</span>)</p>
                         <h2>SNOWBRAWL</h2>
                         <div class="room-code-box">
                             <span class="room-label">ROOM CODE</span>
@@ -73,18 +73,25 @@
                 </div>
             </div>
 
-            <!-- Pause Overlay on TV (transparent glass with Scoreboard, Sound, Fullscreen) -->
+            <!-- Pause Overlay on TV (transparent glass with Scoreboard, QR Code, Sound, Fullscreen) -->
             <div id="obs-pause-overlay" class="obs-overlay obs-overlay--glass" hidden>
-                <div class="obs-pause-card">
-                    <p class="eyebrow">⏸ Game Paused</p>
-                    <h2 id="obs-paused-by">Paused</h2>
-                    <span id="obs-pause-mode" class="mode-badge">Mode: 50 Frags</span>
-                    <ul id="obs-pause-scores" class="player-list"></ul>
-                    <div class="pause-tv-actions">
-                        <button id="btn-pause-mute" class="chip-btn" type="button">🔊 Sound</button>
-                        <button id="btn-pause-fullscreen" class="chip-btn" type="button">⛶ Fullscreen</button>
+                <div class="obs-pause-card obs-pause-card--wide">
+                    <div class="pause-left">
+                        <p class="eyebrow">⏸ Game Paused</p>
+                        <h2 id="obs-paused-by">Paused</h2>
+                        <span id="obs-pause-mode" class="mode-badge">Mode: 50 Frags</span>
+                        <ul id="obs-pause-scores" class="player-list"></ul>
+                        <div class="pause-tv-actions">
+                            <button id="btn-pause-mute" class="chip-btn" type="button">🔊 Sound</button>
+                            <button id="btn-pause-fullscreen" class="chip-btn" type="button">⛶ Fullscreen</button>
+                        </div>
+                        <p class="obs-status">Any player can tap Resume on their phone.</p>
                     </div>
-                    <p class="obs-status">Any player can tap Resume on their phone.</p>
+                    <div class="pause-right">
+                        <p class="eyebrow">Join / Rejoin</p>
+                        <div id="obs-pause-qr" class="qr-box"></div>
+                        <span id="obs-pause-room-code" class="room-code room-code--sm">----</span>
+                    </div>
                 </div>
             </div>
 

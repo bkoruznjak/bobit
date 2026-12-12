@@ -16,7 +16,6 @@ export class ObserverNetwork {
         this.peer = null;
         this.roomCode = '';
         this.connections = new Map(); // peerId -> DataConnection
-        this.pingTimer = null;
     }
 
     start(preferredCode = null) {
@@ -31,20 +30,6 @@ export class ObserverNetwork {
         this.peer = new window.Peer(peerId, { debug: 1 });
 
         this.peer.on('open', () => {
-            if (!this.pingTimer) {
-                this.pingTimer = setInterval(() => {
-                    const now = Date.now();
-                    for (const [pid, conn] of this.connections.entries()) {
-                        if (conn && conn.open) {
-                            try {
-                                conn.send({ type: 'ping', t: now });
-                            } catch {
-                                // Let heartbeat timeout handle disconnect cleanly
-                            }
-                        }
-                    }
-                }, HEARTBEAT_INTERVAL_MS);
-            }
             this.callbacks.onReady?.(this.roomCode);
         });
 
@@ -101,10 +86,6 @@ export class ObserverNetwork {
     }
 
     destroy() {
-        if (this.pingTimer) {
-            clearInterval(this.pingTimer);
-            this.pingTimer = null;
-        }
         for (const conn of this.connections.values()) {
             conn.close();
         }
@@ -121,6 +102,21 @@ export class PlayerNetwork {
         this.callbacks = callbacks;
         this.peer = null;
         this.conn = null;
+        this.hbTimer = null;
+    }
+
+    _startHeartbeat() {
+        this._stopHeartbeat();
+        this.hbTimer = setInterval(() => {
+            this.send({ type: 'hb' });
+        }, HEARTBEAT_INTERVAL_MS);
+    }
+
+    _stopHeartbeat() {
+        if (this.hbTimer) {
+            clearInterval(this.hbTimer);
+            this.hbTimer = null;
+        }
     }
 
     connect(roomCode, playerName) {
@@ -142,27 +138,27 @@ export class PlayerNetwork {
                     type: 'hello',
                     name: playerName.trim().slice(0, 16) || 'Snowballer'
                 });
+                this._startHeartbeat();
                 this.callbacks.onConnected?.();
             });
 
             this.conn.on('data', (data) => {
-                if (data && data.type === 'ping') {
-                    this.send({ type: 'pong', t: data.t });
-                    return;
-                }
                 this.callbacks.onMessage?.(data);
             });
 
             this.conn.on('close', () => {
+                this._stopHeartbeat();
                 this.callbacks.onDisconnected?.();
             });
 
             this.conn.on('error', (err) => {
+                this._stopHeartbeat();
                 this.callbacks.onError?.(err.message || 'Lost connection to TV');
             });
         });
 
         this.peer.on('error', (err) => {
+            this._stopHeartbeat();
             if (err.type === 'peer-unavailable') {
                 this.callbacks.onError?.(`Room "${cleanCode}" not found. Check the code on the TV.`);
             } else {
@@ -178,6 +174,7 @@ export class PlayerNetwork {
     }
 
     destroy() {
+        this._stopHeartbeat();
         if (this.conn) {
             this.conn.close();
             this.conn = null;
