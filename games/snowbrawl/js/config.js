@@ -1,4 +1,4 @@
-export const GAME_VERSION = 'v1.0.2';
+export const GAME_VERSION = 'v1.0.3';
 
 export const WORLD_WIDTH = 1600;
 export const WORLD_HEIGHT = 900;

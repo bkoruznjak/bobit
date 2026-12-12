@@ -264,6 +264,7 @@ export class GameEngine {
         this.killFeed = [];
         this.pickupTimer = 1.5;
 
+        const nowMs = performance.now();
         for (const p of this.players.values()) {
             const spawn = getEdgeSpawnPoint(this.obstacles, [...this.players.values()].filter(o => o.id !== p.id));
             p.x = spawn.x;
@@ -284,6 +285,7 @@ export class GameEngine {
             p.frags = 0;
             p.deaths = 0;
             p.ready = false;
+            p.lastSeen = nowMs;
             p.unpausedByOthers = 0;
             p.pauseBanned = false;
         }

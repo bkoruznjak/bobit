@@ -39,12 +39,8 @@ export class ObserverNetwork {
                             try {
                                 conn.send({ type: 'ping', t: now });
                             } catch {
-                                this.connections.delete(pid);
-                                this.callbacks.onPlayerDisconnected?.(pid);
+                                // Let heartbeat timeout handle disconnect cleanly
                             }
-                        } else {
-                            this.connections.delete(pid);
-                            this.callbacks.onPlayerDisconnected?.(pid);
                         }
                     }
                 }, HEARTBEAT_INTERVAL_MS);
@@ -53,12 +49,17 @@ export class ObserverNetwork {
         });
 
         this.peer.on('connection', (conn) => {
+            this.connections.set(conn.peer, conn);
+
             conn.on('open', () => {
                 this.connections.set(conn.peer, conn);
                 this.callbacks.onPlayerConnected?.(conn.peer, conn);
             });
 
             conn.on('data', (data) => {
+                if (!this.connections.has(conn.peer)) {
+                    this.connections.set(conn.peer, conn);
+                }
                 this.callbacks.onMessage?.(conn.peer, data);
             });
 

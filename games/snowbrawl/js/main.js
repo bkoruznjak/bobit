@@ -295,6 +295,11 @@ function connectAsPlayer() {
     $('join-error').textContent = 'Connecting to TV...';
     $('btn-connect').disabled = true;
 
+    if (playerNet) {
+        playerNet.destroy();
+        playerNet = null;
+    }
+
     playerNet = new PlayerNetwork({
         onConnected: () => {
             $('join-error').textContent = '';
