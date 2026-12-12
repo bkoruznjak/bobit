@@ -70,6 +70,18 @@ h2 {
     margin-bottom: 16px;
 }
 
+.version-tag {
+    font-size: 0.42em;
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 999px;
+    padding: 3px 10px;
+    vertical-align: middle;
+    letter-spacing: 0.04em;
+}
+
 .subtitle {
     color: #cbd5e1;
     margin-bottom: 26px;

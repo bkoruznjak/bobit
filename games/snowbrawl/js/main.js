@@ -1,4 +1,4 @@
-import { GAME_MODES, MAPS, WEAPONS } from './config.js';
+import { GAME_VERSION, GAME_MODES, MAPS, WEAPONS } from './config.js';
 import { sound } from './audio.js';
 import { ObserverNetwork, PlayerNetwork } from './net.js';
 import { GameEngine } from './engine.js';
@@ -521,6 +521,10 @@ $('btn-pause-fullscreen').addEventListener('click', toggleFullscreen);
 
 window.addEventListener('pagehide', () => {
     playerNet?.send({ type: 'bye' });
+});
+
+document.querySelectorAll('[data-version]').forEach(el => {
+    el.textContent = GAME_VERSION;
 });
 
 // Auto-open Player Join if ?room=XXXX is in the URL (e.g. from QR code scan)
