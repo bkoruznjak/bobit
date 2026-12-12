@@ -1,4 +1,4 @@
-import { WORLD_WIDTH, WORLD_HEIGHT, PLAYER_CONFIG, WEAPONS } from './config.js';
+import { WORLD_WIDTH, WORLD_HEIGHT, PLAYER_CONFIG, WEAPONS } from './config.js?v=1.0.6';
 
 export class ArenaRenderer {
     constructor(canvas) {

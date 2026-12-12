@@ -12,9 +12,9 @@ import {
     MAPS,
     FUNNY_HIT_WORDS,
     FUNNY_KO_WORDS
-} from './config.js';
-import { generateSessionMap, getEdgeSpawnPoint, getPickupSpawnPoint } from './map.js';
-import { sound } from './audio.js';
+} from './config.js?v=1.0.6';
+import { generateSessionMap, getEdgeSpawnPoint, getPickupSpawnPoint } from './map.js?v=1.0.6';
+import { sound } from './audio.js?v=1.0.6';
 
 export class GameEngine {
     constructor(onStateChange) {

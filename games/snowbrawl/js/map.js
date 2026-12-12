@@ -1,4 +1,4 @@
-import { WORLD_WIDTH, WORLD_HEIGHT } from './config.js';
+import { WORLD_WIDTH, WORLD_HEIGHT } from './config.js?v=1.0.6';
 
 const MAP_OBSTACLE_TYPES = {
     snow: ['pine', 'boulder', 'snowman', 'igloo'],

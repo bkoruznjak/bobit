@@ -1,4 +1,4 @@
-import { PEER_PREFIX, HEARTBEAT_INTERVAL_MS } from './config.js';
+import { PEER_PREFIX, HEARTBEAT_INTERVAL_MS } from './config.js?v=1.0.6';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
