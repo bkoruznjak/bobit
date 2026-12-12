@@ -133,8 +133,12 @@ export class GameEngine {
 
     touchPlayer(peerId) {
         const p = this.players.get(peerId);
-        if (p && p.connected) {
-            p.lastSeen = performance.now();
+        if (!p) return;
+        p.lastSeen = performance.now();
+        if (!p.connected) {
+            p.connected = true;
+            p.disconnectedAt = null;
+            this.onStateChange?.('roster');
         }
     }
 
@@ -177,7 +181,7 @@ export class GameEngine {
             if (this.hostPeerId === peerId) {
                 this.hostPeerId = connectedPlayers[0].id;
             }
-            if (this.phase === 'countdown' && connectedPlayers.length < 2) {
+            if (this.phase === 'countdown' && connectedPlayers.length < 1) {
                 this.phase = 'lobby';
             }
         }
@@ -231,6 +235,7 @@ export class GameEngine {
     setPlayerReady(peerId, ready) {
         const p = this.players.get(peerId);
         if (!p || this.phase !== 'lobby') return;
+        p.lastSeen = performance.now();
         p.ready = Boolean(ready);
         this.onStateChange?.('roster');
         this._checkAutoStart();
@@ -460,7 +465,7 @@ export class GameEngine {
         const nowMs = performance.now();
         let removedAny = false;
         for (const p of [...this.players.values()]) {
-            if (p.connected && nowMs - p.lastSeen > DISCONNECT_TIMEOUT_MS) {
+            if (p.connected && this.phase !== 'lobby' && nowMs - p.lastSeen > DISCONNECT_TIMEOUT_MS) {
                 this.removePlayer(p.id);
             } else if (!p.connected && p.disconnectedAt && nowMs - p.disconnectedAt > ABANDON_REMOVE_MS) {
                 this.players.delete(p.id);

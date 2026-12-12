@@ -1,4 +1,4 @@
-export const GAME_VERSION = 'v1.0.1';
+export const GAME_VERSION = 'v1.0.2';
 
 export const WORLD_WIDTH = 1600;
 export const WORLD_HEIGHT = 900;
@@ -6,7 +6,7 @@ export const WORLD_HEIGHT = 900;
 export const PEER_PREFIX = 'bobit-snowbrawl-';
 
 export const HEARTBEAT_INTERVAL_MS = 100;
-export const DISCONNECT_TIMEOUT_MS = 1200;
+export const DISCONNECT_TIMEOUT_MS = 2500;
 export const ABANDON_REMOVE_MS = 60000;
 
 export const GAME_MODES = [

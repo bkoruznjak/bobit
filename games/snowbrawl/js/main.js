@@ -73,12 +73,12 @@ function startObserver() {
         },
         onMessage: (peerId, msg) => {
             if (!msg || typeof msg !== 'object') return;
-            if (msg.type === 'pong') {
-                engine.touchPlayer(peerId);
-                return;
-            }
             if (msg.type === 'bye') {
                 engine.removePlayer(peerId);
+                return;
+            }
+            engine.touchPlayer(peerId);
+            if (msg.type === 'pong') {
                 return;
             }
             if (msg.type === 'hello') {
