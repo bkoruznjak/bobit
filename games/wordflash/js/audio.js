@@ -1,10 +1,9 @@
-// Web Speech API pronunciation + Web Audio API SFX
+// Web Audio API SFX
 
 class WordAudio {
     constructor() {
         this.ctx = null;
         this.sfxEnabled = true;
-        this.voiceEnabled = true;
     }
 
     unlock() {
@@ -14,20 +13,6 @@ class WordAudio {
         }
         if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume();
-        }
-    }
-
-    speak(word) {
-        if (!this.voiceEnabled || typeof window.speechSynthesis === 'undefined') return;
-        try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(word);
-            utter.lang = 'en-US';
-            utter.rate = 0.96;
-            utter.pitch = 1.02;
-            window.speechSynthesis.speak(utter);
-        } catch {
-            // Ignore speech synthesis errors on restricted browsers
         }
     }
 

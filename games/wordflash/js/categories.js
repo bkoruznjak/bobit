@@ -1,6 +1,6 @@
 // Extensible vocabulary categories — add any new category object here to expand the game!
 
-export const GAME_VERSION = 'v1.0.4';
+export const GAME_VERSION = 'v1.0.5';
 
 export const CATEGORIES = [
     {

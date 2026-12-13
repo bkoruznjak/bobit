@@ -1,5 +1,5 @@
-import { GAME_VERSION, CATEGORIES, DIFFICULTIES, BOSS_SENTENCES } from './categories.js?v=1.0.4';
-import { audio } from './audio.js?v=1.0.4';
+import { GAME_VERSION, CATEGORIES, DIFFICULTIES, BOSS_SENTENCES } from './categories.js?v=1.0.5';
+import { audio } from './audio.js?v=1.0.5';
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,7 +30,6 @@ let bestStreak = 0;
 let correctCount = 0;
 let roundNumber = 0;
 let isBossRound = false;
-let currentSpokenText = '';
 let reactionTimes = [];
 let missedWords = []; // { word, category, value, type }
 
@@ -172,13 +171,9 @@ function nextRound() {
         catTag.className = 'cat-tag cat-tag--boss';
         wordEl.textContent = boss.sentence;
         wordEl.className = 'prompt-word prompt-word--boss';
-        currentSpokenText = boss.sentence.replace('_____', 'blank');
 
         renderTiles(currentChoices);
         audio.playBossIntro();
-        setTimeout(() => {
-            if (gameActive && !roundLocked && isBossRound) audio.speak(currentSpokenText);
-        }, 320);
     } else {
         const cat = activeCats[Math.floor(Math.random() * activeCats.length)];
         const tileCount = streak >= 8 ? 6 : 4;
@@ -201,10 +196,8 @@ function nextRound() {
         catTag.className = 'cat-tag';
         wordEl.textContent = currentTarget.word;
         wordEl.className = 'prompt-word';
-        currentSpokenText = currentTarget.word;
 
         renderTiles(currentChoices);
-        audio.speak(currentSpokenText);
     }
 }
 
@@ -415,7 +408,6 @@ function endGame() {
             } else {
                 chip.innerHTML = `<span>${m.value}</span><span>${m.word}</span>`;
             }
-            chip.addEventListener('click', () => audio.speak(m.word));
             reviewList.appendChild(chip);
         }
     } else {
@@ -441,19 +433,9 @@ $('btn-quit').addEventListener('click', () => {
     showScreen('menu');
 });
 
-$('btn-repeat-word').addEventListener('click', () => {
-    if (currentSpokenText) audio.speak(currentSpokenText);
-});
-
 function syncAudioButtons() {
-    $('btn-toggle-voice').textContent = audio.voiceEnabled ? '🗣️ Voice: On' : '🗣️ Voice: Off';
     $('btn-toggle-sfx').textContent = audio.sfxEnabled ? '🔊 SFX: On' : '🔇 SFX: Off';
 }
-
-$('btn-toggle-voice').addEventListener('click', () => {
-    audio.voiceEnabled = !audio.voiceEnabled;
-    syncAudioButtons();
-});
 
 $('btn-toggle-sfx').addEventListener('click', () => {
     audio.sfxEnabled = !audio.sfxEnabled;
@@ -466,9 +448,6 @@ window.addEventListener('keydown', (e) => {
     if (idx >= 0 && idx < currentChoices.length) {
         const btn = $('tiles-grid').children[idx];
         if (btn) handleChoice(currentChoices[idx], btn);
-    } else if (e.code === 'Space') {
-        e.preventDefault();
-        if (currentSpokenText) audio.speak(currentSpokenText);
     }
 });
 

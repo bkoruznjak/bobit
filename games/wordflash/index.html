@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>WordFlash — English Reaction Game</title>
     <link rel="icon" href="../../favicon.ico" sizes="any">
-    <link rel="stylesheet" href="game.css?v=1.0.4">
+    <link rel="stylesheet" href="game.css?v=1.0.5">
 </head>
 <body>
 
     <!-- 1) MENU SCREEN -->
     <section id="screen-menu" class="screen screen--center">
         <div class="card">
-            <p class="eyebrow">⚡ English Vocabulary Reaction (<span data-version>v1.0.4</span>)</p>
+            <p class="eyebrow">⚡ English Vocabulary Reaction (<span data-version>v1.0.5</span>)</p>
             <h1>WORDFLASH</h1>
             <p class="subtitle">Keep the bomb fuse alive as long as possible! Correct answers add time — wrong answers burn the fuse!</p>
 
@@ -27,7 +27,6 @@
             </div>
 
             <div class="audio-toggles">
-                <button id="btn-toggle-voice" class="chip-btn" type="button">🗣️ Voice: On</button>
                 <button id="btn-toggle-sfx" class="chip-btn" type="button">🔊 SFX: On</button>
             </div>
 
@@ -64,7 +63,6 @@
                 <span id="play-category-tag" class="cat-tag">🎨 Colors</span>
                 <div class="prompt-row">
                     <h2 id="play-word" class="prompt-word">Red</h2>
-                    <button id="btn-repeat-word" class="speak-btn" type="button" title="Hear pronunciation (Space)">🔊</button>
                 </div>
                 <div class="fuse-row">
                     <span id="bomb-icon" class="bomb-icon">💣</span>
@@ -115,7 +113,7 @@
             </div>
 
             <div id="go-review-wrap" class="review-wrap" hidden>
-                <p class="section-label">Words to Review (tap to hear)</p>
+                <p class="section-label">Words to Review</p>
                 <div id="go-review-list" class="review-list"></div>
             </div>
 
@@ -134,6 +132,6 @@
         </div>
     </div>
 
-    <script type="module" src="js/main.js?v=1.0.4"></script>
+    <script type="module" src="js/main.js?v=1.0.5"></script>
 </body>
 </html>
