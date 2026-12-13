@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WordFlash — English Reaction Game</title>
+    <link rel="icon" href="../../favicon.ico" sizes="any">
+    <link rel="stylesheet" href="game.css?v=1.0.4">
+</head>
+<body>
+
+    <!-- 1) MENU SCREEN -->
+    <section id="screen-menu" class="screen screen--center">
+        <div class="card">
+            <p class="eyebrow">⚡ English Vocabulary Reaction (<span data-version>v1.0.4</span>)</p>
+            <h1>WORDFLASH</h1>
+            <p class="subtitle">Keep the bomb fuse alive as long as possible! Correct answers add time — wrong answers burn the fuse!</p>
+
+            <div class="section-block">
+                <p class="section-label">Categories (tap to toggle)</p>
+                <div id="menu-categories" class="pill-grid"></div>
+            </div>
+
+            <div class="section-block">
+                <p class="section-label">Fuse Speed</p>
+                <div id="menu-difficulties" class="pill-grid pill-grid--3"></div>
+            </div>
+
+            <div class="audio-toggles">
+                <button id="btn-toggle-voice" class="chip-btn" type="button">🗣️ Voice: On</button>
+                <button id="btn-toggle-sfx" class="chip-btn" type="button">🔊 SFX: On</button>
+            </div>
+
+            <p id="menu-best-score" class="best-score"></p>
+            <button id="btn-start" class="btn btn--primary btn--full" type="button">Start Game</button>
+            <a class="back-link" href="../../games.html">← Back to Games</a>
+        </div>
+    </section>
+
+    <!-- 2) PLAY SCREEN -->
+    <section id="screen-play" class="screen screen--play" hidden>
+        <header class="play-hud">
+            <button id="btn-quit" class="chip-btn" type="button">✕ Menu</button>
+            <div class="hud-stat">
+                <span class="hud-label">Survived</span>
+                <span id="hud-survived" class="hud-val">0.0s</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">Score</span>
+                <span id="hud-score" class="hud-val">0</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">Streak</span>
+                <span id="hud-streak" class="hud-val">🔥 0</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">Fuse</span>
+                <span id="hud-fuse-sec" class="hud-val">14.0s</span>
+            </div>
+        </header>
+
+        <main class="play-stage">
+            <div class="prompt-box">
+                <span id="play-category-tag" class="cat-tag">🎨 Colors</span>
+                <div class="prompt-row">
+                    <h2 id="play-word" class="prompt-word">Red</h2>
+                    <button id="btn-repeat-word" class="speak-btn" type="button" title="Hear pronunciation (Space)">🔊</button>
+                </div>
+                <div class="fuse-row">
+                    <span id="bomb-icon" class="bomb-icon">💣</span>
+                    <div class="timer-track fuse-track">
+                        <div id="timer-bar-fill" class="timer-fill fuse-fill">
+                            <span class="fuse-spark">🔥</span>
+                        </div>
+                    </div>
+                </div>
+                <p id="play-feedback" class="feedback-banner"></p>
+            </div>
+
+            <div id="tiles-grid" class="tiles-grid tiles-grid--4"></div>
+        </main>
+    </section>
+
+    <!-- 3) GAME OVER SCREEN -->
+    <section id="screen-gameover" class="screen screen--center" hidden>
+        <div class="card">
+            <p class="eyebrow">💥 BOOM! Fuse Ran Out</p>
+            <h2>Time Survived: <span id="go-survived-title">0.0s</span></h2>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="hud-label">Survived</span>
+                    <span id="go-survived" class="stat-big">0.0s</span>
+                </div>
+                <div class="stat-box">
+                    <span class="hud-label">Best Time</span>
+                    <span id="go-best-time" class="stat-big">0.0s</span>
+                </div>
+                <div class="stat-box">
+                    <span class="hud-label">Score</span>
+                    <span id="go-score" class="stat-big">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="hud-label">Correct</span>
+                    <span id="go-correct" class="stat-big">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="hud-label">Best Streak</span>
+                    <span id="go-streak" class="stat-big">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="hud-label">Avg React</span>
+                    <span id="go-avg" class="stat-big">--</span>
+                </div>
+            </div>
+
+            <div id="go-review-wrap" class="review-wrap" hidden>
+                <p class="section-label">Words to Review (tap to hear)</p>
+                <div id="go-review-list" class="review-list"></div>
+            </div>
+
+            <button id="btn-play-again" class="btn btn--primary btn--full" type="button">Play Again</button>
+            <button id="btn-back-menu" class="btn btn--ghost btn--full" type="button">Change Categories</button>
+        </div>
+    </section>
+
+    <!-- FULL-SCREEN CARTOON EXPLOSION OVERLAY -->
+    <div id="boom-overlay" class="boom-overlay" hidden>
+        <div class="boom-starburst"></div>
+        <div class="boom-content">
+            <div class="boom-emoji">💥</div>
+            <div class="boom-kaboom">KABOOM!</div>
+            <div class="boom-gameover">GAME OVER</div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js?v=1.0.4"></script>
+</body>
+</html>
